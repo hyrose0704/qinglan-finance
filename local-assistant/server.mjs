@@ -30,13 +30,17 @@ export function createLocalServer(accounts, { port = LOCAL_ASSISTANT_PORT, stati
   const server = http.createServer(async (request, response) => {
     response.setHeader("Cache-Control", "no-store"); response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("Referrer-Policy", "no-referrer");
-    const origin = request.headers.origin, allowed = LOCAL_WEB_ORIGINS.includes(origin);
+    const browserOrigin = request.headers.origin;
+    // Same-origin GETs omit Origin, and no-referrer form posts can send Origin: null.
+    const sameOrigin = request.headers["sec-fetch-site"] === "same-origin";
+    const origin = sameOrigin && (!browserOrigin || browserOrigin === "null") ? LOCAL_ASSISTANT_ORIGIN : browserOrigin;
+    const allowed = LOCAL_WEB_ORIGINS.includes(origin);
     const send = (value, status = 200) => { response.statusCode = status; response.setHeader("Content-Type", "application/json; charset=utf-8"); response.end(JSON.stringify(value)); };
     try {
       const expectedHost = `127.0.0.1:${port || server.address()?.port}`;
       if (request.headers.host !== expectedHost) throw new LocalAIError("仅接受本机地址访问。", 403);
       const url = new URL(request.url, LOCAL_ASSISTANT_ORIGIN);
-      if (allowed) {
+      if (allowed && browserOrigin === origin) {
         response.setHeader("Access-Control-Allow-Origin", origin); response.setHeader("Vary", "Origin");
         response.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS"); response.setHeader("Access-Control-Allow-Headers", "Authorization,Content-Type");
         response.setHeader("Access-Control-Allow-Private-Network", "true");
@@ -100,14 +104,27 @@ export function createLocalServer(accounts, { port = LOCAL_ASSISTANT_PORT, stati
         }
         throw new LocalAIError("未找到该本机操作。", 404);
       }
+      if (url.pathname === "/qinglan-finance" && request.method === "GET") {
+        response.writeHead(302, { Location: "/qinglan-finance/#chatgpt" }).end(); return;
+      }
       if (url.pathname.startsWith("/qinglan-finance/") && request.method === "GET") {
         const relative = url.pathname.slice("/qinglan-finance/".length) || "index.html";
         const file = path.resolve(staticRoot, relative), directory = path.resolve(staticRoot) + path.sep;
         if (!file.startsWith(directory) || relative.includes("..")) throw new LocalAIError("文件路径无效。", 403);
         const extension = path.extname(file); if (![".html", ".js", ".css", ".json", ".svg", ".png", ".ico"].includes(extension)) throw new LocalAIError("文件类型不可用。", 404);
-        const data = await readFile(file); response.setHeader("Content-Type", ({ ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" })[extension]); response.end(data); return;
+        const data = await readFile(file).catch(error => {
+          if (relative !== "index.html" || error.code !== "ENOENT") throw error;
+          response.statusCode = 503;
+          page(response, "本机版青览待构建", "<p>在青览项目目录双击 <code>start-local-assistant.cmd</code>，程序会构建网页并打开本机版。</p><p>也可以在终端执行 <code>npm ci</code> 和 <code>npm run build</code>，再刷新本页。</p>");
+          return null;
+        });
+        if (data !== null) {
+          response.setHeader("Content-Type", ({ ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" })[extension]);
+          response.end(data);
+        }
+        return;
       }
-      page(response, "青览本机助手正在运行", `<p>回到青览网站，在“个人中心”点击“连接本机助手”，确认连接后再进行官方登录。</p><p>也可以<a href="/qinglan-finance/">打开本机版青览</a>。本机版与在线版的浏览器档案分别保存。</p><p><small>本程序只监听127.0.0.1，不向局域网或公网提供账号服务。</small></p>`);
+      page(response, "青览本机助手正在运行", `<p><a href="/qinglan-finance/#chatgpt">打开本机版青览的 ChatGPT 设置</a></p><p>在该页面连接本机助手，然后进入 OpenAI 官方页面授权。</p><p><small>本程序只在这台电脑监听 127.0.0.1。</small></p>`);
     } catch (error) {
       if (response.headersSent) { response.end(); return; }
       const message = error instanceof LocalAIError ? error.message : error.code === "ENOENT" ? "本机网页尚未构建，请先运行 npm run build。" : "本机操作暂未完成，请稍后重试或重新授权。";
@@ -118,8 +135,13 @@ export function createLocalServer(accounts, { port = LOCAL_ASSISTANT_PORT, stati
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const store = new AccountStore(); await store.initialize();
-  const server = createLocalServer(new OpenAIAccounts(store));
-  server.on("error", error => { console.error(error.code === "EADDRINUSE" ? "青览本机助手端口已被占用，请先检查是否已启动。" : "本机助手未能启动。"); process.exitCode = 1; });
-  server.listen(LOCAL_ASSISTANT_PORT, "127.0.0.1", () => console.log(`青览本机助手已启动：${LOCAL_ASSISTANT_ORIGIN}\n请在青览个人中心连接并完成官方登录。关闭此进程可停止本机连接。`));
+  try {
+    const store = new AccountStore(); await store.initialize();
+    const server = createLocalServer(new OpenAIAccounts(store));
+    server.on("error", error => { console.error(error.code === "EADDRINUSE" ? "青览本机助手端口已被占用，请先检查是否已启动。" : "本机助手未能启动。"); process.exitCode = 1; });
+    server.listen(LOCAL_ASSISTANT_PORT, "127.0.0.1", () => console.log(`青览本机助手已启动：${LOCAL_ASSISTANT_ORIGIN}\n请在青览个人中心连接并完成官方登录。关闭此进程可停止本机连接。`));
+  } catch (error) {
+    console.error(`本机助手启动失败。无法初始化账号存储。${error.message}`);
+    process.exitCode = 1;
+  }
 }

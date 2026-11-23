@@ -149,6 +149,42 @@ test("the loopback server requires explicit pairing and rejects unrelated web or
   } finally { await new Promise(resolve => server.close(resolve)); }
 });
 
+test("local browser requests work with same-origin Fetch Metadata and expose an HTML fallback for a missing build", async () => {
+  const staticRoot = await mkdtemp(path.join(tmpdir(), "qinglan-missing-web-"));
+  const server = createLocalServer({ status: async () => ({ accounts: [] }) }, { port: 0, staticRoot });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const index = await fetch(base + "/qinglan-finance/");
+    assert.equal(index.status, 503);
+    assert.match(index.headers.get("content-type"), /text\/html/);
+    assert.match(await index.text(), /start-local-assistant\.cmd/);
+    const state = "local-fixture-state-1234567890";
+    const confirmation = await fetch(`${base}/connect?origin=${encodeURIComponent(LOCAL_ASSISTANT_ORIGIN)}&state=${state}`);
+    const nonce = (await confirmation.text()).match(/name="nonce" value="([^"]+)"/)[1];
+    const approve = site => fetch(base + "/connect/approve", {
+      method: "POST", headers: { Origin: "null", "Sec-Fetch-Site": site, Cookie: `qinglan_pair=${nonce}` },
+      body: new URLSearchParams({ nonce }),
+    });
+    assert.equal((await approve("cross-site")).status, 403);
+    assert.equal((await approve("same-origin")).status, 200);
+    const claimed = await fetch(base + "/connect/claim", {
+      method: "POST", headers: { "Sec-Fetch-Site": "same-origin", "Content-Type": "application/json" },
+      body: JSON.stringify({ state }),
+    });
+    const { token } = await claimed.json();
+    assert.ok(token);
+    const readStatus = site => fetch(base + "/api/status", {
+      headers: { "Sec-Fetch-Site": site, Authorization: `Bearer ${token}` },
+    });
+    assert.equal((await readStatus("cross-site")).status, 401);
+    assert.deepEqual(await (await readStatus("same-origin")).json(), { accounts: [] });
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    await rmdir(staticRoot);
+  }
+});
+
 test("browser requests use only the fixed loopback address and do not persist provider tokens", async () => {
   const result = await localRequest("fixture-local-connection", "/api/status", undefined, undefined, async (url, init) => {
     assert.equal(url, `${LOCAL_ASSISTANT_ORIGIN}/api/status`); assert.equal(init.headers.Authorization, "Bearer fixture-local-connection");

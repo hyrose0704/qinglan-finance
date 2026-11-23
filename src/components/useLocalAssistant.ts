@@ -17,7 +17,7 @@ export function useLocalAssistant() {
   const [cached, setCached] = useState(lastAccount), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const [pairUrl, setPairUrl] = useState("");
   const [loginUrl, setLoginUrl] = useState("");
-  const loginPopup = useRef<Window | null>(null), pairCleanup = useRef<(() => void) | null>(null);
+  const pairCleanup = useRef<(() => void) | null>(null);
   const refreshRef = useRef<() => Promise<void>>(async () => {});
   const account = status.accounts.find(item => item.id === accountId);
 
@@ -31,8 +31,9 @@ export function useLocalAssistant() {
 
   async function refresh() {
     if (!capability.current) return;
+    let readStatus = false;
     try {
-      const next = await readLocalStatus(capability.current); setStatus(next);
+      const next = await readLocalStatus(capability.current); readStatus = true; setStatus(next);
       const id = next.login?.accountId && !next.login.pending && !next.login.error ? next.login.accountId
         : next.accounts.some(item => item.id === accountId) ? accountId
         : next.accounts.find(item => item.id === cached?.id)?.id || next.accounts[0]?.id || "";
@@ -43,27 +44,22 @@ export function useLocalAssistant() {
       if (next.login?.error) setError(next.login.error);
     } catch (value) {
       setError(value instanceof Error ? value.message : "读取本机账号失败。");
-      if (value instanceof LocalClientError && value.status === 401) { capability.current = ""; setConnected(false); setModels([]); }
+      if (!readStatus && value instanceof LocalClientError && value.status === 401) { capability.current = ""; setConnected(false); setModels([]); }
     }
   }
 
   async function connect() {
     if (busy) return; setBusy(true); setError(""); setNotice(""); setPairUrl("");
-    const popup = window.open("about:blank", "qinglan-local-connect", "width=600,height=650");
     try {
       const health = await fetch(`${LOCAL_ASSISTANT_ORIGIN}/health`, { signal: AbortSignal.timeout(5000), credentials: "omit", cache: "no-store", redirect: "error" });
-      if (!health.ok || (await health.json()).app !== "qinglan-local-assistant") throw new Error("本机助手尚未就绪。");
+      if (!health.ok || (await health.json()).app !== "qinglan-local-assistant") throw new Error("该本机地址没有返回青览助手的运行状态，请用启动文件打开本机版。");
       const state = crypto.randomUUID(), url = new URL(`${LOCAL_ASSISTANT_ORIGIN}/connect`);
       url.searchParams.set("origin", window.location.origin); url.searchParams.set("state", state);
       setPairUrl(url.toString());
       const session = await new Promise<string>((resolve, reject) => {
         let timer: ReturnType<typeof setTimeout>, poll: ReturnType<typeof setTimeout>, stopped = false;
-        const cleanup = () => { stopped = true; clearTimeout(timer); clearTimeout(poll); window.removeEventListener("message", receive); pairCleanup.current = null; };
+        const cleanup = () => { stopped = true; clearTimeout(timer); clearTimeout(poll); pairCleanup.current = null; };
         const accept = (token: unknown) => { if (!stopped && typeof token === "string" && /^[\w-]{43}$/.test(token)) { cleanup(); resolve(token); } };
-        const receive = (event: MessageEvent) => {
-          if (event.origin !== LOCAL_ASSISTANT_ORIGIN || event.source !== popup || event.data?.type !== "qinglan-local-connected" || event.data.state !== state) return;
-          accept(event.data.token);
-        };
         const claim = async () => {
           try {
             const response = await fetch(`${LOCAL_ASSISTANT_ORIGIN}/connect/claim`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state }), credentials: "omit", redirect: "error", cache: "no-store", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(5000) });
@@ -71,31 +67,30 @@ export function useLocalAssistant() {
           } catch { /* A temporary local connection failure can recover before pairing expires. */ }
           if (!stopped) poll = setTimeout(() => void claim(), 1500);
         };
-        window.addEventListener("message", receive); timer = setTimeout(() => { cleanup(); reject(new Error("连接确认已超时，请重新连接本机助手。")); }, 120000);
-        pairCleanup.current = () => { cleanup(); popup?.close(); reject(new Error("已取消本次连接。")); };
-        if (popup) popup.location.href = url.toString(); void claim();
+        timer = setTimeout(() => { cleanup(); reject(new Error("连接确认已超时，请重新连接本机助手。")); }, 120000);
+        pairCleanup.current = () => { cleanup(); reject(new Error("已取消本次连接。")); };
+        void claim();
       });
-      capability.current = session; setConnected(true);
-      const next = await readLocalStatus(session); setStatus(next);
+      const next = await readLocalStatus(session);
+      capability.current = session; setConnected(true); setStatus(next);
       const id = next.accounts.find(item => item.id === cached?.id)?.id || next.accounts[0]?.id;
       if (id) await selectAccount(id, next.accounts);
       setNotice("已连接本机程序。请选择已保存账号，或继续官方登录。");
     } catch (value) {
-      popup?.close(); setError(value instanceof Error && value.name !== "TypeError" ? value.message : "本机助手未启动或浏览器尚未允许本机访问。请先启动程序，再重新连接。");
+      const detail = value instanceof Error && !["TypeError", "TimeoutError", "AbortError", "SyntaxError"].includes(value.name) ? value.message : "";
+      setError(detail || "当前网页未能访问本机助手。请先双击启动文件，再从同一台电脑的 Edge 或 Chrome 打开本机版。");
     } finally { setBusy(false); setPairUrl(""); }
   }
 
   async function login(newAccount = false) {
-    if (!capability.current || busy) return; setBusy(true); setError("");
-    const popup = window.open("about:blank", "qinglan-openai-login", "width=650,height=760");
+    if (!capability.current || busy || status.login?.pending) return; setBusy(true); setError(""); setNotice("");
     try {
       const result = await localRequest<{ authUrl: string }>(capability.current, "/api/login", { accountId: newAccount ? null : accountId || null });
       const url = new URL(result.authUrl);
-      if (url.origin !== "https://auth.openai.com") throw new Error("官方登录地址不符合预期。");
-      setLoginUrl(result.authUrl); loginPopup.current = popup; if (popup) popup.location.href = result.authUrl;
-      setNotice("请在 OpenAI 官方窗口选择账号并授权。完成后返回此处刷新账号状态。");
+      if (url.origin !== "https://auth.openai.com" || url.username || url.password) throw new Error("官方登录地址不符合预期。");
+      setLoginUrl(url.href);
       setStatus(previous => ({ ...previous, login: { pending: true, error: "", accountId: "" } }));
-    } catch (value) { popup?.close(); setError(value instanceof Error ? value.message : "无法开始官方登录。"); }
+    } catch (value) { setError(value instanceof Error ? value.message : "无法开始官方登录。"); }
     finally { setBusy(false); }
   }
 
@@ -121,11 +116,6 @@ export function useLocalAssistant() {
   }
 
   refreshRef.current = refresh;
-  useEffect(() => {
-    const receive = (event: MessageEvent) => { if (event.origin === LOCAL_ASSISTANT_ORIGIN && event.source === loginPopup.current && event.data?.type === "qinglan-login-updated") void refreshRef.current(); };
-    window.addEventListener("message", receive);
-    return () => window.removeEventListener("message", receive);
-  }, []);
   useEffect(() => {
     if (!connected || !status.login?.pending) return;
     const timer = setInterval(() => void refreshRef.current(), 5000); return () => clearInterval(timer);

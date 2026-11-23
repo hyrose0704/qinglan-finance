@@ -57,7 +57,7 @@ function Editor(props: { profile: Profile; save: (p: Profile) => Promise<boolean
 export default function Home() {
   const store = useProfileStore(), { profile } = store;
   const [initialLesson] = useState(() => lessonFromHash(window.location.hash));
-  const [view, setView] = useState<View>(store.returningFromEmail ? "account" : initialLesson ? "learn" : "overview"), [market, setMarket] = useState<Market | null>(null), [loading, setLoading] = useState(true), [networkError, setNetworkError] = useState("");
+  const [view, setView] = useState<View>(store.returningFromEmail || window.location.hash === "#chatgpt" ? "account" : initialLesson ? "learn" : "overview"), [market, setMarket] = useState<Market | null>(null), [loading, setLoading] = useState(true), [networkError, setNetworkError] = useState("");
   const [editing, setEditBase] = useState<EditBase | null>(null), [privacy, setPrivacy] = useState(false), [mobile, setMobile] = useState(false), [details, setDetails] = useState(false), [notices, setNotices] = useState(false), [toast, setToast] = useState(""), [now, setNow] = useState(0), [lesson, setLesson] = useState(initialLesson?.id || "cash");
   const [equityShock, setEquityShock] = useState(30), [goldShock, setGoldShock] = useState(15);
   const inFlight = useRef(false), importRef = useRef<HTMLInputElement>(null);
@@ -103,14 +103,18 @@ export default function Home() {
         setView("overview"); setMobile(false);
         requestAnimationFrame(() => document.getElementById("morning-brief")?.scrollIntoView());
       }
+      else if (window.location.hash === "#chatgpt") {
+        setView("account"); setMobile(false);
+        requestAnimationFrame(() => document.getElementById("chatgpt-heading")?.scrollIntoView());
+      }
     }
-    if (window.location.hash === "#morning-brief") readLink();
+    if (["#morning-brief", "#chatgpt"].includes(window.location.hash)) readLink();
     window.addEventListener("hashchange", readLink);
     return () => window.removeEventListener("hashchange", readLink);
   }, []);
   const go = (v: View, topic = lesson) => {
     if (v === "learn") selectLesson(topic);
-    else if (window.location.hash.startsWith("#learn/") || window.location.hash === "#morning-brief") {
+    else if (window.location.hash.startsWith("#learn/") || ["#morning-brief", "#chatgpt"].includes(window.location.hash)) {
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     }
     setView(v); setMobile(false); window.scrollTo({ top: 0, behavior: "smooth" });

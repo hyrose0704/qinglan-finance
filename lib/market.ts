@@ -1,3 +1,4 @@
+import { NDX_SOURCE, NDX_URL, mergeNdxHistory } from "./ndx.ts";
 import type { DomesticGold } from "./domestic-gold.ts";
 
 export interface Quote {
@@ -18,6 +19,7 @@ export interface Market {
   snapshotAt?: string;
   quotes: Quote[];
   histories: { gold: Point[]; nasdaq: Point[] };
+  ndxSource?: typeof NDX_URL;
   fund: { nav: number; date: string; change: number; buyStatus: string; sellStatus: string; history: Point[] } | null;
   errors: string[];
   domesticGold?: DomesticGold;
@@ -78,18 +80,18 @@ export function parseFund(data: unknown): Market["fund"] {
   return { nav: Number(first.DWJZ), date: first.FSRQ, change: Number(first.JZZZL) || 0, buyStatus: first.SGZT || "状态未提供", sellStatus: first.SHZT || "状态未提供", history: entries.map(x => ({ date: x.FSRQ, value: Number(x.DWJZ) })).reverse() };
 }
 
-export function buildMarket(raw: { sina: string; gold: unknown; nasdaq: unknown; fund: unknown; fetchedAt: string }): Market {
-  return { mode: "online", fetchedAt: raw.fetchedAt, quotes: parseSina(raw.sina), histories: { gold: parseKline(raw.gold), nasdaq: parseKline(raw.nasdaq) }, fund: parseFund(raw.fund), errors: [] };
+export function buildMarket(raw: { sina: string; gold: unknown; nasdaq: Point[]; fund: unknown; fetchedAt: string }): Market {
+  return { mode: "online", fetchedAt: raw.fetchedAt, quotes: parseSina(raw.sina), histories: { gold: parseKline(raw.gold), nasdaq: raw.nasdaq }, ndxSource: NDX_URL, fund: parseFund(raw.fund), errors: [] };
 }
 
 export function normalizeIndexQuote(market: Market): Market {
-  const rows = market.histories.nasdaq;
+  const rows = market.ndxSource === NDX_URL ? mergeNdxHistory(market.histories.nasdaq || []) : [];
   const last = rows.at(-1), previous = rows.at(-2);
   const quotes = market.quotes.filter(q => q.id !== "nasdaq");
-  if (last && previous && previous.value > 0) quotes.push({
+  if (last && previous && Date.parse(last.date) - Date.parse(previous.date) <= 10 * 86400000) quotes.push({
     id: "nasdaq", name: "纳斯达克100指数", symbol: "NASDAQ 100 INDEX", unit: "点",
     value: last.value, change: (last.value / previous.value - 1) * 100,
-    asOf: null, source: `东方财富 · 日线 ${last.date}`, sourceUrl: "https://quote.eastmoney.com/gb/zsNDX.html",
+    asOf: null, source: `${NDX_SOURCE} ${last.date}`, sourceUrl: NDX_URL,
   });
-  return { ...market, quotes };
+  return { ...market, quotes, histories: { ...market.histories, nasdaq: rows } };
 }

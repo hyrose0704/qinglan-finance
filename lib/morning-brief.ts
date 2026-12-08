@@ -1,3 +1,4 @@
+import { NDX_SOURCE, NDX_URL } from "./ndx.ts";
 import { beijingDay, shiftDay, type DomesticGold, type DomesticGoldDay } from "./domestic-gold.ts";
 import type { Point } from "./market.ts";
 import { fundMovement, goldComparison, isCalendarDay, FUND_DISCLOSURE_URL, EASTMONEY_FUND_URL, MISSING_NAV_COMPARISON, type NavObservation, type NavProvider } from "./brief-prices.ts";
@@ -103,6 +104,17 @@ function dailyMove(id: string, name: string, unit: string, rows: Point[], day: s
     ? { previousValue: previous.value, previousDate: previous.date, change: (last.value / previous.value - 1) * 100 } : { change: null };
   return { id, name, unit, value: last?.value || null, date: last?.date || null, source: "东方财富 · 日线", url, ...pair };
 }
+function ndxMove(rows: Point[], day: string): BriefMovement {
+  return { ...dailyMove("nasdaq", "纳斯达克100指数", "点", rows, day, NDX_URL), source: NDX_SOURCE };
+}
+const ndxAnalysisLead = (change: number | null) => change === null
+  ? "纳指100该日收盘数据待补齐。" : `纳指100当日${signedChange(change)}。`;
+const ndxGapPrefix = "纳斯达克100指数未取得";
+function editionOverview(day: string, movements: BriefMovement[]): string {
+  const observed = movements.filter(row => row.change !== null).map(row => `${row.name}${signedChange(row.change!)}`);
+  return observed.length ? `${day}收盘复盘：${observed.join("；")}。` : `${day}的收盘数据暂未齐备，先保留可核对的新闻与数据缺口。`;
+}
+
 export function buildMorningEdition(input: { now: number; observedAt?: number; domestic: DomesticGold | null; domesticHistory?: DomesticGoldDay[]; fundHistory?: NavObservation[]; fundProvider?: NavProvider;
   spot: Point[]; goldFallback?: Point[]; nasdaq: Point[]; dxy: Point[]; news: BriefNews[]; sources: BriefSource[]; previous?: MorningEdition }): MorningEdition {
   const window = morningWindow(input.now);
@@ -117,7 +129,7 @@ export function buildMorningEdition(input: { now: number; observedAt?: number; d
   const movements = [domesticMove,
     dailyMove("gold", useFutures ? "COMEX黄金连续期货" : "国际现货黄金", "美元/盎司", useFutures ? input.goldFallback! : input.spot, window.reviewDate,
       useFutures ? "https://quote.eastmoney.com/globalfuture/GC.html" : "https://quote.eastmoney.com/globalfuture/XAU.html"),
-    dailyMove("nasdaq", "纳斯达克100指数", "点", input.nasdaq, window.reviewDate, "https://quote.eastmoney.com/gb/zsNDX.html"),
+    ndxMove(input.nasdaq, window.reviewDate),
     dailyMove("dxy", "美元指数", "点", input.dxy, window.reviewDate, "https://quote.eastmoney.com/zsUDI.html"),
     fundMovement(input.fundHistory || [], window.reviewDate, input.fundProvider)];
   for (let index = 0; index < movements.length; index++) {
@@ -128,7 +140,7 @@ export function buildMorningEdition(input: { now: number; observedAt?: number; d
       (!old || old.value === null || old.value !== move.value || old.previousValue === undefined && move.previousValue !== undefined)) {
       move.supplementedAt = move.collectedAt;
     }
-    if (!old) continue;
+    if (!old || move.id === "nasdaq" && old.url !== NDX_URL) continue;
     // Keep the first observation time when a later polling run returns the same data.
     const unchanged = move.value === old.value && move.change === old.change && move.previousValue === old.previousValue && move.previousDate === old.previousDate
       && move.latestAvailable?.value === old.latestAvailable?.value && move.latestAvailable?.date === old.latestAvailable?.date && move.name === old.name;
@@ -161,12 +173,11 @@ export function buildMorningEdition(input: { now: number; observedAt?: number; d
   const analysis: BriefAnalysis[] = [
     { title: "利率、美元怎样传导到黄金", text: `${relationship}${goldNews.length ? "本期报道提供了黄金或货币政策线索。" : "本期缺少足以确认具体驱动的报道。"}较高利率会增加持有无息黄金的机会成本，美元走强可能给美元计价金价带来压力；这是一种传导机制，尚不能证明或量化它们对昨日涨跌的贡献。`, references: goldNews.map(row => row.url).slice(0, 3) },
     { title: "国内克价为何可能不同步", text: `Au99.99以人民币/克计价，国际黄金参考价以美元/盎司计价，两个收盘时点也不同。${useFutures ? "本期国际参考使用期货日线，还包含期货市场因素，不能当作现货报价。" : ""}汇率、境内供需和价差都可能造成偏离；当前缺少同一时点的完整证据，不把两地收盘差直接称为套利或溢价变化。交易所现货价也不同于金店零售价、积存金买卖报价。`, references: [] },
-    { title: "纳指变化怎样影响你的基金", text: `${movements[2].change !== null ? `纳指100当日${signedChange(movements[2].change)}。` : "纳指100该日收盘数据待补齐。"}${equityNews.length ? "本期科技或企业新闻可以作为核对线索；个股报道不能直接证明整个指数的原因。" : "本期缺少足以说明指数驱动的企业新闻。"}QDII还受汇率、费率和净值日期影响，不会与指数涨跌完全一致。`, references: equityNews.map(row => row.url).slice(0, 2) },
+    { title: "纳指变化怎样影响你的基金", text: `${ndxAnalysisLead(movements[2].change)}${equityNews.length ? "本期科技或企业新闻可以作为核对线索；个股报道不能直接证明整个指数的原因。" : "本期缺少足以说明指数驱动的企业新闻。"}QDII还受汇率、费率和净值日期影响，不会与指数涨跌完全一致。`, references: equityNews.map(row => row.url).slice(0, 2) },
   ];
-  const observed = movements.filter(row => row.change !== null).map(row => `${row.name}${signedChange(row.change!)}`);
   return { date: window.date, reviewDate: window.reviewDate, cutoff: window.cutoff, generatedAt: sameIssue?.generatedAt || observedAt,
     ...(sameIssue ? { updatedAt: observedAt } : {}),
-    status: gaps.length ? "partial" : "ready", overview: observed.length ? `${window.reviewDate}收盘复盘：${observed.join("；")}。` : `${window.reviewDate}的收盘数据暂未齐备，先保留可核对的新闻与数据缺口。`, movements, news, analysis, gaps, sources: input.sources };
+    status: gaps.length ? "partial" : "ready", overview: editionOverview(window.reviewDate, movements), movements, news, analysis, gaps, sources: input.sources };
 }
 function short(value: unknown, max: number): value is string { return typeof value === "string" && value.length <= max; }
 export function readBriefArchive(value: unknown, now: number): BriefArchive | null {
@@ -193,6 +204,7 @@ export function readBriefArchive(value: unknown, now: number): BriefArchive | nu
       && (m.supplementedAt === undefined || m.id === "fund" && m.value !== null && m.supplementedAt === m.collectedAt
         && Date.parse(m.supplementedAt) >= Date.parse(row.cutoff))
       && (m.id === "fund" ? (m.url === FUND_DISCLOSURE_URL || m.url === EASTMONEY_FUND_URL) && m.unit === "元/份"
+        : m.id === "nasdaq" ? m.url === NDX_URL || trustedUrl(m.url, "quote.eastmoney.com")
         : m.id === "domestic" ? trustedUrl(m.url, "www.sge.com.cn") && m.unit === "元/克" : trustedUrl(m.url, "quote.eastmoney.com")))) return false;
     if (!Array.isArray(row.news) || row.news.length > 6 || !row.news.every(n => {
       const source = BRIEF_SOURCES.find(s => s.id === n.sourceId), time = Date.parse(n.publishedAt);
@@ -249,4 +261,25 @@ export function supplementPastNavs(archive: BriefArchive, navs: NavObservation[]
     return { ...withFundMovement(edition, move), updatedAt: stamp };
   });
   return { version: 1, editions };
+}
+
+
+// Correct the dated index row even when normal edition refresh has stopped.
+// Only NDX-derived prose is regenerated; original news and cutoff do not move.
+export function reconcileBriefNdx(archive: BriefArchive, rows: Point[], now: number): BriefArchive {
+  const stamp = new Date(now).toISOString();
+  return { ...archive, editions: archive.editions.map(edition => {
+    const old = edition.movements.find(m => m.id === "nasdaq");
+    const next = ndxMove(rows, edition.reviewDate);
+    if (old?.url === NDX_URL && (next.value === null && old.value !== null ||
+      old.value === next.value && old.previousDate === next.previousDate && old.previousValue === next.previousValue)) return edition;
+    if (next.value !== null) next.collectedAt = stamp;
+    const movements = edition.movements.map(m => m.id === "nasdaq" ? next : m);
+    const gaps = edition.gaps.filter(gap => !gap.startsWith(ndxGapPrefix));
+    if (next.change === null) gaps.push(`${ndxGapPrefix}${edition.reviewDate}的完整收盘与比较数据；可能休市或来源尚未更新，不以0代替。`);
+    const analysis = edition.analysis.map(row => row.title === "纳指变化怎样影响你的基金"
+      ? { ...row, text: ndxAnalysisLead(next.change) + row.text.replace(/^纳指100(?:当日[^。]*|该日收盘数据待补齐)。/, "") } : row);
+    return { ...edition, updatedAt: stamp, movements, gaps, analysis, status: gaps.length ? "partial" : "ready",
+      overview: editionOverview(edition.reviewDate, movements) };
+  }) };
 }

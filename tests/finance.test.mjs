@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { calculate, DEMO, sanitizeProfile, quoteFresh } from "../lib/finance.ts";
 import { parseSina, parseKline, parseFund, normalizeIndexQuote } from "../lib/market.ts";
+import { NDX_URL } from "../lib/ndx.ts";
 
 test("reserves and existing holdings are counted once", () => {
   const c = calculate(DEMO);
@@ -55,7 +56,7 @@ test("fund valuation retains its NAV date and subscription restriction", () => {
 });
 
 test("scheduled fallback never labels Nasdaq futures as the cash index", () => {
-  const result = normalizeIndexQuote({ mode: "snapshot", fetchedAt: "2026-11-19T08:00:00Z", errors: [], fund: null,
+  const result = normalizeIndexQuote({ ndxSource: NDX_URL, mode: "snapshot", fetchedAt: "2026-11-19T08:00:00Z", errors: [], fund: null,
     histories: { gold: [], nasdaq: [{ date: "2026-11-17", value: 24000 }, { date: "2026-11-18", value: 25000 }] },
     quotes: [{ id: "nasdaq", name: "futures", symbol: "FUTURES", value: 27000, change: 1, unit: "point", asOf: null, source: "Sina", sourceUrl: "https://finance.sina.com.cn" }] });
   assert.equal(result.quotes[0].value, 25000);

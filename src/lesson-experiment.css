@@ -1,0 +1,68 @@
+.lesson-exercise {
+  container-type: inline-size;
+  margin: 24px 0;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid #c4d9ca;
+  border-radius: 14px;
+  background: #f4f8f4;
+  color: #193e30;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.lesson-exercise .le-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.lesson-exercise button {
+  padding: 8px 12px;
+  min-height: 42px;
+  background: #fff;
+  border: 1px solid #a9c4b1;
+  border-radius: 8px;
+  color: #285841;
+  font: inherit;
+  cursor: pointer;
+}
+.lesson-exercise h3 { font-size: 18px; margin: 14px 0 6px; line-height: 1.5; }
+.lesson-exercise p { font-size: 14px; line-height: 1.75; color: #465e52; margin: 8px 0 14px; }
+.lesson-exercise .le-fields, .lesson-exercise .le-panels { display: grid; gap: 12px; }
+.lesson-exercise .le-fields { grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr)); }
+.lesson-exercise label { min-width: 0; font-size: 13px; line-height: 1.6; }
+.lesson-exercise input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #a3b8aa;
+  border-radius: 8px;
+  background: white;
+  font-size: 16px;
+  color: #18382a;
+}
+.lesson-exercise :is(input,button):focus-visible { outline: 2px solid #296146; outline-offset: 2px; }
+.lesson-exercise .le-panels { margin-top: 18px; }
+.lesson-exercise .le-panel {
+  padding: 15px;
+  border: 1px solid #d5e2d8;
+  border-radius: 10px;
+  background: white;
+  font-size: 14px;
+}
+.lesson-exercise .le-panel strong { display: block; margin: 7px 0; font-size: 20px; color: #18543a; }
+.lesson-exercise dl { margin: 12px 0 0; padding-top: 6px; border-top: 1px solid #e0e8e2; }
+.lesson-exercise dl div { display: flex; justify-content: space-between; gap: 8px; padding-top: 6px; }
+.lesson-exercise dt { flex-shrink: 0; color: #4f6257; }
+.lesson-exercise dd { margin: 0; text-align: right; font-weight: 600; }
+.lesson-exercise .le-takeaway, .lesson-exercise .le-error { margin: 14px 0 0; }
+.lesson-exercise .le-error { color: #94411f; }
+@container (min-width: 500px) {
+  .lesson-exercise .le-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

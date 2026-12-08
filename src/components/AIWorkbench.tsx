@@ -68,6 +68,12 @@ export function AIWorkbench({ active, profile, balances, privacy, showAmounts, a
   const siteContext = useMemo(() => buildSiteContext(profile, balances, preferences), [profile, balances, preferences]);
 
   useEffect(() => {
+    if (active && accountMode && window.location.hash === "#chatgpt") {
+      document.getElementById("chatgpt-heading")?.scrollIntoView();
+    }
+  }, [active, accountMode]);
+
+  useEffect(() => {
     if (!active) return;
     try {
       const raw = localStorage.getItem("qinglan-planning-v1");
@@ -222,7 +228,7 @@ export function AIWorkbench({ active, profile, balances, privacy, showAmounts, a
       <section className="panel ai-context" aria-labelledby="context-heading">
         <div className="panel-heading"><h2 id="context-heading"><CircleHelp size={19} />助手使用哪些上下文</h2>
           <span className="badge">{profile.mode === "demo" ? "当前为演示档案" : "读取当前资金档案"}</span></div>
-        <p>资金与持仓读取已提交的档案，规划条件读取最近保存值。发送问题时，会附上最近6轮对话，并按当前问题匹配最多两段公开课程和阅读来源。只想讨论课程时，可以关闭下方的资金摘要。</p>
+        <p>资金与持仓读取已提交的档案，规划条件读取最近保存值。发送问题时，会附上最近6轮对话，并按当前问题匹配最多两节课的摘录、相关算例和来源。只想讨论课程时，可以关闭下方的资金摘要。</p>
         <label className="ai-check"><input type="checkbox" checked={inputs.includeSiteData} disabled={!!pending}
           onChange={event => updateInputs({ includeSiteData: event.target.checked })} />发送网站资金与规划摘要给 {providerLabel}</label>
         <p className="ai-help">勾选后，所选 AI 服务会收到现金、收支、还款、预留、自选与持仓明细、风险承受金额和规划结果。请先核对下方摘要。取消勾选会停止附加摘要，最近对话仍可能包含之前发送的金额。</p>

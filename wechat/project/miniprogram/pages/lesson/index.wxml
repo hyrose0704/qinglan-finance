@@ -2,7 +2,7 @@
   <view wx:if="{{!lesson}}" class="card">这节课暂未找到。</view>
   <block wx:else>
     <view class="hero">
-      <text class="hero-overline">{{track}} · {{lesson.minutes}} 分钟{{passed ? ' · 已答对' : ''}}</text>
+      <text class="hero-overline">{{track}} · {{level}} · {{lesson.minutes}} 分钟{{passed ? ' · 已答对' : ''}}</text>
       <view class="hero-title lesson-title">{{lesson.title}}</view>
       <text class="hero-date">{{lesson.goal}}</text>
     </view>
@@ -14,7 +14,7 @@
       <view class="ledger"><view class="label">条件</view><text class="body-copy">{{lesson.caseStudy.evidence}}</text></view>
       <view class="ledger"><view class="label">计算</view><text class="body-copy">{{lesson.caseStudy.calculation}}</text></view>
       <view class="ledger"><view class="label">解读</view><text class="body-copy">{{lesson.caseStudy.interpretation}}</text></view>
-      <view class="ledger"><view class="label">怎样复核</view><text class="body-copy">{{lesson.caseStudy.falsifier}}</text></view>
+      <view class="ledger"><view class="label">哪些情况会改变判断</view><text class="body-copy">{{lesson.caseStudy.falsifier}}</text></view>
     </view>
     <view class="card">
       <view class="section-title">随堂题</view><text class="body-copy">{{lesson.question}}</text>
@@ -23,10 +23,17 @@
     </view>
     <view class="card">
       <view class="section-title">动手核对</view><text class="body-copy">{{lesson.task}}</text>
-      <button wx:for="{{sources}}" wx:key="url" class="source" data-url="{{item.url}}" bindtap="copySource">{{item.title}} ↗</button>
-      <button class="button light full" bindtap="openLab">打开计算实验</button>
-      <button wx:if="{{next}}" class="button full" bindtap="next">继续下一课</button>
-      <button wx:else class="button full" bindtap="goPlan">用到我的资金规划</button>
+      <button wx:if="{{lab}}" class="button light full" bindtap="openLab">计算实验 · {{lab.title}}</button>
     </view>
+    <view class="card">
+      <view class="section-title">出处与延伸阅读</view>
+      <text class="detail">点击条目复制链接，可粘贴到浏览器阅读。部分链接仅提供书目或摘要。</text>
+      <button wx:for="{{sources}}" wx:key="url" class="source reading" data-url="{{item.url}}" bindtap="copySource">
+        <text class="small block">{{index === 0 ? '主要出处' : '延伸阅读'}} · 复制链接</text>
+        <text>{{item.title}}</text>
+      </button>
+    </view>
+    <button wx:if="{{next}}" class="button full" bindtap="next">下一课 · {{nextTitle}}</button>
+    <button wx:else class="button full" bindtap="goPlan">用到我的资金规划</button>
   </block>
 </view>

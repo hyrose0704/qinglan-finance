@@ -2,6 +2,7 @@ import { buildLearningPlan, type PlanningPreferences } from "./allocation.ts";
 import { NUMERIC_PROFILE_FIELDS, RISK_MIX, type Profile, type calculate } from "./finance.ts";
 import { normalizeApiKey } from "./ai-vault.ts";
 import { searchKnowledge } from "./knowledge-search.ts";
+import { byId } from "./reading-guide.ts";
 
 export const AI_INPUTS_KEY = "qinglan-ai-inputs-v1";
 export const MAX_TURNS = 12;
@@ -111,7 +112,13 @@ export function createChatMessages(options: {
   if (!question || question.length > 2000) throw new Error("请将问题控制在1至2000个字符。");
   const excerpts = searchKnowledge(question).slice(0, 2)
     .filter(hit => hit.source.url.length <= 512)
-    .map(hit => `《${hit.lessonTitle.slice(0, 80)}》 · ${hit.heading.slice(0, 100)}\n${hit.text.slice(0, 420)}\n延伸阅读：${hit.source.title.slice(0, 100)} ${hit.source.url}`)
+    .map(hit => {
+      const lesson = byId.get(hit.lessonId);
+      const study = lesson && lesson.track !== "basics" ? lesson.caseStudy : null;
+      const worked = study ? `\n课内案例 · ${study.title}\n${study.evidence}\n${study.calculation}\n复核条件 · ${study.falsifier}` : "";
+      const reading = hit.reading ? `\n相关书目或章节 · ${hit.reading.title} ${hit.reading.url}` : "";
+      return `《${hit.lessonTitle.slice(0, 80)}》 · ${hit.heading.slice(0, 100)}\n${hit.text.slice(0, 420)}${worked}\n延伸阅读：${hit.source.title.slice(0, 100)} ${hit.source.url}${reading}`;
+    })
     .join("\n\n");
   const context = [options.includeSiteData ? `网站当前已保存档案与网页计算：\n${options.siteContext.slice(0, 12000)}` : "",
     options.notes.trim() ? `用户补充背景：\n${options.notes.slice(0, 4000)}` : "",

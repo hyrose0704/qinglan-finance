@@ -1,0 +1,56 @@
+import { LESSONS, type Lesson } from "./curriculum.ts";
+
+export const readings = (lesson: Lesson) => [lesson.source, ...(lesson.furtherReading || [])];
+export const byId = new Map(LESSONS.map(lesson => [lesson.id, lesson]));
+export const sourceCount = new Set(LESSONS.flatMap(lesson => readings(lesson).map(r => r.url.split("#")[0]))).size;
+
+export const paths = [
+  { title: "发工资后，先留多少、再投多少？", goal: "列出近期支出、还款和保障缺口，最后把剩余资金放进压力情景。", ids: ["cash","reserve","goal-funding","debt-prepay","insurance-gap","portfolio-stress"] },
+  { title: "我持有纳指基金，为什么收益和指数不同？", goal: "先对齐基准和净值日期，再拆汇率、费用、场内溢价与持仓重合。", ids: ["benchmark-map","qdii","fx-attribution","tracking-difference","etf-premium","index-lookthrough"] },
+  { title: "黄金该占多少，国内金价为什么跟外盘不同？", goal: "读懂金价的计量单位、实际利率和境内溢价，再算加入黄金前后的组合风险。", ids: ["gold","real-yields","gold-premium","covariance-allocation","portfolio-stress","rebalance-cashflows"] },
+  { title: "一家 A 股公司值得什么价格？", goal: "先核对客户和现金，再按行业选估值方法，最后反推现价要求并给判断留余地。", ids: ["fisher-customer-evidence","cash-conversion","buffett-owner-earnings","incremental-return-reinvestment","cycle-normalization","bank-book-value","implied-expectations","value-margin-of-safety"] },
+  { title: "读晨报时，怎样判断一条政策究竟影响谁？", goal: "先找预期差，再看利率曲线、信用利差、融资和汇率。最后列出可能推翻解释的新证据。", ids: ["inflation-base","policy-surprise","yield-curve","credit-spreads","repo-liquidity","fx-attribution","thesis-review"] },
+  { title: "追涨、套牢和回本，怎样少受情绪影响？", goal: "把成本、未来收益和现金需求分开，检查信号误报并记录下一次复核条件。", ids: ["mental-accounts","loss-reference","base-rates","narrative-price","forced-sale","review"] },
+  { title: "为退休存钱，怎样检验计划？", goal: "从实际购买力倒推需要的本金，比较先跌和后跌，识别可能被迫变现的年份。", ids: ["real-return","retirement-capital","sequence-risk","forced-sale","rebalance-cashflows"] },
+];
+
+type Book = {
+  title: string; author: string; aliases: string; access: string; guide: string; ids: string[];
+  // Match a specific chapter or publisher listing among the linked lesson's sources.
+  reference: string;
+};
+
+export const books: Book[] = [
+  { title:"聪明的投资者", author:"本杰明·格雷厄姆", aliases:"Benjamin Graham Intelligent Investor 市场先生", access:"出版社书目", reference:"HarperCollins",
+    guide:"从第 8 章和第 20 章入手。先估计价值区间，再问市场报价允许你把盈利估错多少。配读巴菲特 1992、1993 年股东信。", ids:["value-margin-of-safety","implied-expectations"] },
+  { title:"怎样选择成长股", author:"菲利普·费雪", aliases:"Philip Fisher Common Stocks and Uncommon Profits", access:"出版社目录", reference:"Wiley",
+    guide:"选读第一部分第 2、3 章。把‘客户很忠诚’拆成续约、提价后流失和替代产品三个能核对的问题，再查财报。", ids:["fisher-customer-evidence","revenue-drivers","gross-margin"] },
+  { title:"巴菲特致股东的信", author:"沃伦·巴菲特", aliases:"Warren Buffett Berkshire 股东信 护城河", access:"历年原信", reference:"1986",
+    guide:"先读 1986 年信中的股东盈余附录，再对照 2007 年不同生意的资本需求和 2016 年回购讨论。把利润换算成股东可支配的现金。", ids:["buffett-owner-earnings","incremental-return-reinvestment","buyback-per-share-value"] },
+  { title:"投资估值", author:"阿斯瓦斯·达摩达兰", aliases:"Damodaran Investment Valuation 达莫达兰", access:"作者章节讲义", reference:"第 11 章",
+    guide:"第三版第 9、11、21 章分别处理盈利调整、增长和金融企业。试着只改再投资回报，观察相同利润增速能否支持相同估值。", ids:["incremental-return-reinvestment","research-capitalization","dcf-equity-bridge","bank-book-value"] },
+  { title:"投资最重要的事", author:"霍华德·马克斯", aliases:"Howard Marks The Most Important Thing", access:"出版社书目", reference:"哥伦比亚",
+    guide:"围绕风险、周期和买入价格阅读。配读作者 2015 年备忘录，分别写出波动、永久损失和被迫卖出的触发条件。", ids:["forced-sale","cycle-normalization","value-margin-of-safety"] },
+  { title:"The Little Book of Common Sense Investing", author:"约翰·博格", aliases:"John Bogle 常识投资小书 约翰博格的投资常识", access:"出版社试读", reference:"Wiley",
+    guide:"读完公开的第 1 章后，用同一个基准比较主动基金的成本门槛和指数基金的长期跟踪差额。", ids:["active-arithmetic","fees","tracking-difference"] },
+  { title:"漫步华尔街", author:"伯顿·马尔基尔", aliases:"Burton Malkiel A Random Walk Down Wall Street", access:"出版社书目", reference:"Norton",
+    guide:"带着‘规则在扣费后还能持续有效吗’来读。配读夏普的主动管理算术，再检查样本、误报与基准选择。", ids:["active-arithmetic","base-rates","benchmark-map"] },
+  { title:"思考，快与慢", author:"丹尼尔·卡尼曼", aliases:"Daniel Kahneman Thinking Fast and Slow 前景理论", access:"出版社书目", reference:"Penguin",
+    guide:"关注基础概率、参考点和损失厌恶。配读 2002 年诺奖演讲，试着把一则高胜率宣传改写成每千次公告中的命中与误报次数。", ids:["base-rates","loss-reference"] },
+  { title:"错误的行为", author:"理查德·塞勒", aliases:"Richard Thaler Misbehaving 泰勒 行为经济学", access:"出版社书目", reference:"Norton",
+    guide:"配读作者诺奖演讲第 III 节。把工资、奖金、分红放回一张家庭总账，再检查原来的风险选择是否改变。", ids:["mental-accounts","debt-prepay","loss-reference"] },
+  { title:"非理性繁荣", author:"罗伯特·席勒", aliases:"Robert Shiller Irrational Exuberance", access:"出版社书目", reference:"普林斯顿",
+    guide:"配读 2013 年诺奖演讲。对照新闻时间与盈利修订，拆开业绩和估值倍数，思考价格为何也会影响后续报道。", ids:["narrative-price","earnings-expectations","thesis-review"] },
+  { title:"Personal Finance", author:"Saylor 公开教材", aliases:"个人理财 家庭财务", access:"开放章节", reference:"4.3",
+    guide:"从第 4.3 节的多期现金流读到住房融资、保障和退休。统一付款日期与购买力口径，分别试算收益下降和寿命延长。", ids:["goal-funding","debt-prepay","insurance-gap","retirement-capital"] },
+  { title:"Principles of Macroeconomics", author:"Shapiro、MacDonald、Greenlaw", aliases:"宏观经济学原理 OpenStax", access:"开放章节", reference:"9.1",
+    guide:"先读通胀指数的构造，再看货币政策与汇率。对同一个月份分别计算环比和同比，检查基期怎样影响新闻标题。", ids:["inflation-base","policy-surprise","fx-attribution"] },
+  { title:"Principles of Finance", author:"Dahlquist、Knight", aliases:"金融学原理 OpenStax", access:"开放章节", reference:"10.3",
+    guide:"从第 10 章利率与收益率曲线出发，分别改变无风险利率和信用利差，计算债券价格大约会变多少。", ids:["yield-curve","bond-risk","credit-spreads"] },
+  { title:"计算金融与金融计量入门", author:"Eric Zivot", aliases:"Introduction to Computational Finance and Financial Econometrics with R", access:"开放章节", reference:"Zivot",
+    guide:"从第 11.2 节的两资产组合开始，把相关系数由负改为正，观察持有比例不变时组合波动怎样变化。再去估值与趋势核对单项历史波动。", ids:["covariance-allocation","portfolio-stress"] },
+];
+
+export function bookSource(book: Book) {
+  return readings(byId.get(book.ids[0])!).find(row => row.title.includes(book.reference))!;
+}

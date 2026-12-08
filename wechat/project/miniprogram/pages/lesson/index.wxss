@@ -1,1 +1,5 @@
 .lesson-title { font-size: 43rpx; }
+.screen { overflow-wrap: anywhere; }
+.reading { border-top: 1rpx solid #e2ebe0; padding: 18rpx 0; font-size: 27rpx; }
+.reading .small { margin-bottom: 6rpx; }
+.button.full { text-align: left; padding: 20rpx 22rpx; }

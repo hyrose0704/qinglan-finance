@@ -42,7 +42,7 @@ test("new tracks preserve existing quiz progress and every public lesson link re
   assert.equal(lessonFromHash("#access_token=example"), undefined);
   assert.equal(lessonFromHash("#learn/unknown"), undefined);
   assert.equal(new Set(LESSONS.map(lesson => lesson.id)).size, LESSONS.length);
-  assert.deepEqual(new Set(LESSONS.map(lesson => lesson.track)), new Set(["basics", "company", "valuation", "portfolio"]));
+  assert.deepEqual(new Set(LESSONS.map(lesson => lesson.track)), new Set(["basics", "company", "valuation", "portfolio", "household", "behavior", "funds", "macro"]));
   for (const lesson of LESSONS) {
     assert.equal(lessonFromHash("#learn/" + lesson.id), lesson);
     assert.equal(readLearningProgress({ [lesson.id]: lesson.answer })[lesson.id], lesson.answer);

@@ -1,6 +1,7 @@
 import type { ResearchLesson } from "./curriculum.ts";
 
 const apple2024 = "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm";
+const results2024 = { title: "苹果官网 · 2024 财年第四季简明合并报表（含全年数据，未经审计，可交叉核对）", url: "https://www.apple.com/newsroom/pdfs/fy2024-q4/FY24_Q4_Consolidated_Financial_Statements.pdf" };
 
 export const COMPANY_LESSONS: ResearchLesson[] = [
   {
@@ -23,6 +24,7 @@ export const COMPANY_LESSONS: ResearchLesson[] = [
     answer: 1, explanation: "总增量 = 服务增量 + 产品增量，7,750 − 10,969 = −3,219。服务当年的收入占比另算，为96,169 ÷ 391,035，约24.6%。",
     task: "打开年报第23页，把iPhone、Mac、iPad、可穿戴与配件的收入差额逐项相加，核对能否还原产品收入的减少额。",
     source: { title: "苹果2024财年 Form 10-K · 第21、23、29页", url: apple2024 },
+    furtherReading: [results2024],
   },
   {
     id: "gross-margin", track: "company", title: "毛利率上升，是提价还是卖得不同？", minutes: 9,
@@ -44,6 +46,7 @@ export const COMPANY_LESSONS: ResearchLesson[] = [
     answer: 2, explanation: "整体毛利率是收入加权平均数。若两类毛利率分别为30%和60%，高毛利业务占比从20%升到30%，整体毛利率会从36%升到39%。",
     task: "假设一家公司高、低毛利业务的毛利率相差30个百分点。手算高毛利业务占比提高5个百分点对整体毛利率的影响，再写出这个推算固定了什么。",
     source: { title: "苹果2024财年 Form 10-K · 第23–24页业务收入与毛利率", url: apple2024 },
+    furtherReading: [results2024],
   },
   {
     id: "cash-conversion", track: "company", title: "赚到的利润，何时变成现金？", minutes: 9,
@@ -65,6 +68,7 @@ export const COMPANY_LESSONS: ResearchLesson[] = [
     answer: 0, explanation: "118,254是经营现金流，扣除实际流出的9,447得到108,807。再减一次负号会把支出误当流入。",
     task: "打开年报第33页，从净利润向下找出一个增加经营现金流、一个减少经营现金流的项目，分别解释它们当年为什么影响现金与利润的差额。",
     source: { title: "苹果2024财年 Form 10-K · 第29、31、33页三张合并报表", url: apple2024 },
+    furtherReading: [results2024],
   },
   {
     id: "earnings-expectations", track: "company", title: "营收创纪录，算超预期吗？", minutes: 8,
@@ -107,5 +111,6 @@ export const COMPANY_LESSONS: ResearchLesson[] = [
     answer: 1, explanation: "“过半”和“全部”的检验条件不同。产品新增12,137百万美元足以推翻“全部靠服务”。单个收入指标还无法回答今天的价格是否合适。",
     task: "选一家你愿意长期跟踪的上市公司，写下一个有截止财季的业务判断，并指定哪份公告中的哪一行数据会让你改口。",
     source: { title: "苹果2025财年 Form 10-K · 合并利润表与收入附注", url: "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm" },
+    furtherReading: [{ title: "苹果官网 · 2025 财年第四季简明合并报表（含全年数据，未经审计，可交叉核对）", url: "https://www.apple.com/newsroom/pdfs/fy2025-q4/FY25_Q4_Consolidated_Financial_Statements.pdf" }],
   },
 ];

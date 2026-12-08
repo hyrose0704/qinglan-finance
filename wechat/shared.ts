@@ -1,7 +1,7 @@
 export { calculate, EMPTY_PROFILE, quoteFresh, RISK_MIX } from "../lib/finance.ts";
 export { buildLearningPlan, readPreferences, LEARNING_SHOCKS, compoundScenario, qdiiScenario, recoveryReturn } from "../lib/allocation.ts";
 export { EQUITY_CASE, compareEquityScenarios } from "../lib/equity-scenarios.ts";
-export { LESSONS, TRACKS, readLearningProgress } from "../lib/curriculum.ts";
+export { LESSONS, TRACKS, levelOf, readLearningProgress } from "../lib/curriculum.ts";
 export { searchKnowledge } from "../lib/knowledge-search.ts";
 export { briefHoldingsImpact } from "../lib/brief-holdings.ts";
 export { interpretMorningEdition } from "../lib/brief-interpretation.ts";

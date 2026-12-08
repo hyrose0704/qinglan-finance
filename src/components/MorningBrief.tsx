@@ -111,6 +111,13 @@ export function MorningBrief({ portfolio, china, profile, privacy, loadingProfil
       <BriefHoldingsImpact profile={profile} edition={edition} privacy={privacy} loadingProfile={loadingProfile} editProfile={editProfile} />
       <PortfolioBrief key={edition.date} portfolio={portfolio} profile={profile} edition={edition} privacy={privacy} loadingProfile={loadingProfile} />
       <ChinaRecap snapshot={china} date={edition.reviewDate} />
+      <div className="brief-source-links" aria-label="结合晨报学一课">
+        <strong>结合晨报学一课</strong>
+        <a href="#learn/gold-premium">拆解国内金价</a>
+        <a href="#learn/tracking-difference">核对基金跟踪差额</a>
+        <a href="#learn/policy-surprise">读懂政策预期差</a>
+        <a href="#learn/paths">更多学习路线 →</a>
+      </div>
       <h3 className="brief-analysis-title">可能的原因与接下来的关注点</h3>
       <div className="brief-readings">{interpretMorningEdition(edition).map(item => <article key={item.asset}>
         <h4>{item.title}</h4>

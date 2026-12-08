@@ -1,0 +1,32 @@
+.guide-tabs { display:flex; gap:6px; padding:5px; background:#eaf0eb; border-radius:12px; scroll-margin-top:82px; }
+.guide-tabs button { flex:1; padding:13px 6px; border:0; background:transparent; color:#395846; font:inherit; font-size:15px; font-weight:600; border-radius:9px; }
+.guide-tabs button[aria-pressed=true] { background:white; color:#194d36; box-shadow:0 1px 5px #183d2d19; }
+.guide-intro, .reading-card p, .continue-reading p { font-size:15px; line-height:1.9; color:#496153; margin:14px 0; }
+.reading-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:start; }
+.reading-grid .reading-card { margin:0; min-width:0; overflow-wrap:anywhere; }
+.reading-card h3 { font-size:21px; line-height:1.45; font-weight:600; margin:10px 0; color:#163e2d; }
+.reading-card > small, .reading-card > a { display:inline-flex; gap:8px; align-items:center; color:#3a634e; font-size:14px; }
+.reading-card > a { text-decoration:underline; text-underline-offset:4px; }
+.reading-card summary { margin:20px 0 0; cursor:pointer; color:#23583d; }
+.reading-steps { padding:0; list-style:none; margin:17px 0 0; }
+.reading-steps button { display:grid; grid-template-columns:24px 1fr; gap:10px; width:100%; border:0; border-top:1px solid #dfebe2; background:transparent; text-align:left; color:#204732; font:inherit; font-size:15px; line-height:1.55; padding:13px 0; }
+.reading-steps button:hover { background:#f5faf6; }
+.reading-steps button > span:first-child, .reading-steps small, .continue-reading small { color:#56735f; font-size:13px; }
+.reading-steps small, .continue-reading small { display:block; margin-top:4px; }
+.book-filter { display:flex; gap:12px; align-items:center; margin:18px 0; color:#45604f; font-size:14px; }
+.book-filter input { flex:1; min-width:0; padding:12px; border:1px solid #b8cbbc; border-radius:8px; font-size:16px; }
+.lesson-content .course-sources { display:block; overflow-wrap:anywhere; line-height:1.85; }
+.learning-center .knowledge-results .text-button, .learning-center .knowledge-results a {
+  min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:left;
+}
+.learning-center .knowledge-results > button { margin:12px 12px 0 0; }
+.course-sources > div { margin:8px 0; }
+.continue-reading { margin:20px 0; border-top:1px solid #dce6dd; padding-top:15px; }
+.continue-reading > div { margin-top:10px; line-height:1.8; }
+.continue-reading .text-button { white-space:normal; text-align:left; line-height:1.7; }
+@media(max-width:820px) { .reading-grid { grid-template-columns:1fr; } }
+@media(max-width:560px) {
+  .guide-tabs { gap:2px; padding:3px; }
+  .guide-tabs button { font-size:13px; padding:12px 2px; }
+  .learning-center .research-tracks button { gap:4px; padding:10px 8px; font-size:14px; }
+}

@@ -5,8 +5,8 @@ import { calculate, money, quoteFresh, RISK_MIX, type Profile, type Risk } from 
 import { NASDAQ_SOURCE_URL, type Market } from "@/lib/market";
 import { loadMarket } from "@/lib/browser-market";
 import { GuidedPlan } from "./components/GuidedPlan";
-import { LearningCenter } from "./components/LearningCenter";
-import { lessonFromHash } from "@/lib/curriculum";
+
+
 import { HoldingsScenario } from "./components/HoldingsScenario";
 import { useMarketSnapshot } from "./components/useMarketSnapshot";
 import { readChinaRadar } from "@/lib/china-radar";
@@ -14,7 +14,7 @@ import { PolicyUpdates } from "./components/PolicyUpdates";
 import { DomesticGoldCard } from "./components/DomesticGoldCard";
 import { MorningBrief } from "./components/MorningBrief";
 import { AssetEditor } from "./components/AssetEditor";
-import { AIWorkbench } from "./components/AIWorkbench";
+
 import "./information.css";
 import { useProfileStore } from "./components/useProfileStore";
 import { CloudProfileCard, profileStatus } from "./components/CloudProfileCard";
@@ -22,6 +22,8 @@ import { personalProfile, type EditBase } from "@/lib/profile-storage";
 
 import { usePortfolio } from "./components/usePortfolio";
 import "./watchlist.css";
+const LearningCenter = lazy(async () => ({default: (await import("./components/LearningCenter")).LearningCenter}));
+const AIWorkbench = lazy(async () => ({default: (await import("./components/AIWorkbench")).AIWorkbench}));
 const Research = lazy(() => import("./components/Research"));
 const Watchlist = lazy(() => import("./components/Watchlist"));
 const MarketRadar = lazy(() => import("./components/MarketRadar"));
@@ -67,11 +69,18 @@ function Chart({ market }: { market: Market | null }) {
     <div className="chart-footer"><span><i />{kind === "gold" ? "COMEX连续期货 · 日K" : <a href={NASDAQ_SOURCE_URL} target="_blank" rel="noreferrer">Nasdaq / FRED · 美股收盘 ↗</a>}</span><button onClick={() => setMa(!ma)} className={ma ? "active" : ""}><i />20日均线</button>{change !== null && <span>区间涨跌 {percent(change)}</span>}{kind === "gold" && <small>含未收盘数据</small>}</div></section>;
 }
 function Editor(props: { profile: Profile; save: (p: Profile) => Promise<boolean>; close: () => void }) { return <AssetEditor {...props} Modal={Modal} />; }
+function learningDestination(hash: string) {
+  return /^#learn\/[a-z0-9-]{1,80}$/.test(hash) ? { id: hash.slice(7) } : undefined;
+}
 export default function Home() {
   const store = useProfileStore(), { profile } = store;
-  const [initialLesson] = useState(() => lessonFromHash(window.location.hash));
+  const [initialLesson] = useState(() => learningDestination(window.location.hash));
   const [view, setView] = useState<View>(store.returningFromEmail || window.location.hash === "#chatgpt" ? "account" : initialLesson ? "learn" : "overview"), [market, setMarket] = useState<Market | null>(null), [loading, setLoading] = useState(true), [networkError, setNetworkError] = useState("");
   const [editing, setEditBase] = useState<EditBase | null>(null), [privacy, setPrivacy] = useState(false), [mobile, setMobile] = useState(false), [details, setDetails] = useState(false), [notices, setNotices] = useState(false), [toast, setToast] = useState(""), [now, setNow] = useState(0), [lesson, setLesson] = useState(initialLesson?.id || "cash");
+  // Keep an opened assistant mounted so navigating to a lesson preserves drafts and pending replies.
+  const assistantActive = view === "assistant" || view === "account";
+  const [assistantOpened, setAssistantOpened] = useState(assistantActive);
+  useEffect(() => { if (assistantActive) setAssistantOpened(true); }, [assistantActive]);
   const [equityShock, setEquityShock] = useState(30), [goldShock, setGoldShock] = useState(15);
   const inFlight = useRef(false), importRef = useRef<HTMLInputElement>(null);
   useEffect(() => { setNow(Date.now()); }, []);
@@ -116,7 +125,7 @@ export default function Home() {
   }
   useEffect(() => {
     function readLink() {
-      const linked = lessonFromHash(window.location.hash);
+      const linked = learningDestination(window.location.hash);
       if (window.location.hash.startsWith("#research")) {
         setResearchSymbol(window.location.hash.split("/")[1] || "");
         setView("research"); setMobile(false);
@@ -194,13 +203,13 @@ export default function Home() {
   {view === "research" && <Suspense fallback={<p className="panel">正在打开估值工具…</p>}><Research key={store.user?.id || "guest"} portfolio={portfolio} profile={profile} symbol={researchSymbol} privacy={privacy} /></Suspense>}
   {view === "watch" && <Suspense fallback={<p className="panel">正在打开自选…</p>}><Watchlist key={(store.user?.id || "guest") + "/" + watchQuery} portfolio={portfolio} profile={profile} saved={store.saved} base={store.editBase} save={save} editFund={() => setEditing(true)} privacy={privacy} initialQuery={watchQuery} status={store.message} /></Suspense>}
   {(view === "holdings" || view === "market" || view === "overview") && <div className="watch-entry"><a href="#watchlist"><Star size={17} />搜索股票和基金 · 管理自选与持仓</a><span>已关注 {profile.positions?.length || 0} 项，晨报按持有数量估算影响</span></div>}
-  {view === "overview" && <>{summary}<MorningBrief {...briefProps} /><section className="learning-entry"><div><BookOpen size={23} /><div><h2>从看懂知识，到安排好自己的钱</h2><p>从现金流入门，到拆解苹果财报、反推估值，再看不同市场情景怎样影响持仓。</p></div></div><div><button className="button secondary" onClick={() => learn("cash")}>开始学习</button><button className="button primary" onClick={() => go("plan")}>一步步分配资金</button></div></section><div className="section-heading"><h2>市场一览<span>跟踪与你相关的市场</span></h2><button className="text-button" onClick={() => go("market")}>A 股与美股异动<ChevronRight size={15} /></button></div>{cards()}<div className="chart-allocation"><Chart market={market} />{allocation()}</div><div className="two-column insights-grid">{reasons()}{action()}</div>{fund()}<PolicyUpdates /></>}
+  {view === "overview" && <>{summary}<MorningBrief {...briefProps} /><section className="learning-entry"><div><BookOpen size={23} /><div><h2>从看懂知识，到安排好自己的钱</h2><p>从经典书架选一本书，或沿着基金、黄金、财报和家庭规划等路线动手计算。</p></div></div><div><button className="button secondary" onClick={() => learn("cash")}>开始学习</button><button className="button primary" onClick={() => go("plan")}>一步步分配资金</button></div></section><div className="section-heading"><h2>市场一览<span>跟踪与你相关的市场</span></h2><button className="text-button" onClick={() => go("market")}>A 股与美股异动<ChevronRight size={15} /></button></div>{cards()}<div className="chart-allocation"><Chart market={market} />{allocation()}</div><div className="two-column insights-grid">{reasons()}{action()}</div>{fund()}<PolicyUpdates /></>}
   {view === "market" && <>{cards()}<div id="market-radar"><Suspense fallback={<p className="panel">正在加载市场观察…</p>}><MarketRadar domestic={domestic} /></Suspense></div><MorningBrief {...briefProps} expandedByDefault /><div className="two-column"><Chart market={market} />{reasons()}</div>{fund()}<PolicyUpdates /><section className="panel assumptions"><h3>行情口径</h3><p>国内金价为上金所Au99.99延时报价，国际金价卡片为现货，图表为COMEX连续期货，不能直接替代。纳指 100 按美国交易日展示 FRED 收盘值，QDII 收益按基金披露的人民币净值计算。供应商真实延迟未知，缺失数据保留空值。</p></section></>}
   {view === "plan" && plan()}
   {view === "holdings" && <>{summary}<section className="panel holdings-panel"><div className="panel-heading"><h2>当前持仓</h2><button className="text-button" onClick={() => setEditing(true)}><SlidersHorizontal size={15} />编辑黄金和 019442</button></div><div className="table-scroll"><table><thead><tr><th>资产</th><th>数量 / 份额</th><th>估值单价</th><th>实际成本</th><th>参考市值</th><th>浮动盈亏</th></tr></thead><tbody>{[{ name: "黄金", sub: profile.useGoldQuote && goldPrice ? "国际金价理论折算" : "手动平台报价", units: profile.goldGrams, unit: "克", price: c.goldPrice, cost: profile.goldCost, value: c.goldValue, icon: Coins }, { name: "万家纳指100 C", sub: `019442 · ${profile.useFundNav && navOkay ? `净值 ${market?.fund?.date}` : "手动净值"}`, units: profile.fundUnits, unit: "份", price: c.fundPrice, cost: profile.fundCost, value: c.fundValue, icon: TrendingUp }].map(i => <tr key={i.name}><td><span className="asset-icon"><i.icon size={19} /></span><div><b>{i.name}</b><small>{i.sub}</small></div></td><td>{privacy ? "••" : `${money(i.units, 2)} ${i.unit}`}</td><td>¥{show(i.price, i.unit === "克" ? 2 : 4)}</td><td>¥{show(i.cost)}</td><td>¥{show(i.value)}</td><td className={i.value >= i.cost ? "up" : "down"}>{i.value >= i.cost ? "+" : "−"}¥{show(Math.abs(i.value - i.cost))}</td></tr>)}{portfolio.values.rows.filter(r => r.position.units > 0).map(({position: p, quote, price, value, pnl}) => <tr key={p.symbol}><td><a href={"#watchlist/" + p.symbol}>{p.name}</a><small>{p.symbol} · {quote?.date || (price ? "手动估值" : "待补价格")}</small></td><td>{show(p.units, 4)} {p.kind === "stock" ? "股" : "份"}</td><td>{price === null ? "待补" : p.currency + " " + show(price, 4)}</td><td>{p.cost === null ? "待补" : p.currency + " " + show(p.cost, 2)}</td><td>{value === null ? "待补" : "¥" + show(value, 2)}</td><td>{pnl === null ? "待补" : "¥" + show(pnl, 2)}</td></tr>)}</tbody></table></div><p className="footnote">浮动盈亏 = 参考市值 − 剩余持仓成本。不含未来卖出费用、未录入的已实现收益，不是当前可赎回金额。</p>{profile.useGoldQuote && !goldPrice && <p className="warning-box">金价或汇率缺失、过期或不同步，已回退手动黄金报价 ¥{show(profile.goldPrice, 2)}/克，请核对。</p>}{profile.useFundNav && !navOkay && <p className="warning-box">基金净值缺失或超过10个自然日，已回退手动净值，请核对公告。</p>}</section><HoldingsScenario profile={profile} balances={c} privacy={privacy} learn={learn} edit={() => setEditing(true)} /><div className="two-column">{allocation()}{action()}</div>{fund()}</>}
   {view === "learn" && <div className="watch-entry"><a href="#research">把教材公式用到自己的股票和基金 →</a><span>估值情景、折溢价、历史波动与回撤</span></div>}
-  {view === "learn" && <LearningCenter profile={profile} balances={c} privacy={privacy} topic={lesson} selectTopic={selectLesson} plan={() => go("plan")} />}
-  <AIWorkbench active={view === "assistant" || view === "account"} accountMode={view === "account"} openAssistant={() => go("assistant")} profile={profile} balances={c} privacy={privacy} showAmounts={() => setPrivacy(false)} />
+  {view === "learn" && <Suspense fallback={<p className="panel">正在打开知识库…</p>}><LearningCenter profile={profile} balances={c} privacy={privacy} topic={lesson} selectTopic={selectLesson} plan={() => go("plan")} /></Suspense>}
+  {(assistantOpened || assistantActive) && <Suspense fallback={<p className="panel">正在打开助手…</p>}><AIWorkbench active={assistantActive} accountMode={view === "account"} openAssistant={() => go("assistant")} profile={profile} balances={c} privacy={privacy} showAmounts={() => setPrivacy(false)} /></Suspense>}
   {view === "settings" && <section className="panel ai-settings-entry"><div className="panel-heading"><h2><Sparkles size={18} />AI 连接与保存</h2><button className="button secondary" onClick={() => go("assistant")}>打开 AI 助手</button></div><p>管理 DeepSeek Key、查看助手上下文，保存补充背景、问题草稿与最近对话。Key 与资金档案分开保存。</p></section>}
   {view === "settings" && <div className="two-column"><section className="panel"><div className="panel-heading"><h2>我的数据</h2><ShieldCheck size={18} /></div><div className="settings-block"><h3>独立备份与迁移</h3><p>已登录账号可将资产保存到云数据库；未登录时仅保留浏览器副本。导出档案可另存一份长期备份，导入后会按当前登录状态保存。</p><div className="settings-buttons"><button className="button secondary" onClick={exportData}><Download size={16} />导出档案</button><button className="button secondary" onClick={() => importRef.current?.click()}><FileText size={16} />导入档案</button></div><input className="visually-hidden" ref={importRef} type="file" accept=".json,application/json" onChange={async e => { const f = e.target.files?.[0]; if (!f) return; try { if (f.size > 1000000) throw Error(); const raw = JSON.parse(await f.text()); if (!raw || typeof raw.cash !== "number" || typeof raw.goldGrams !== "number" || typeof raw.fundUnits !== "number") throw Error(); await save(personalProfile(raw)); } catch { setToast("请选择青览导出的有效资金档案。"); } e.target.value = ""; }} /></div><div className="settings-block"><h3>示例与个人档案</h3><p>临时查看示例，不覆盖已保存档案。保存编辑后才替换。</p><div className="settings-buttons"><button className="button secondary" onClick={() => { store.showDemo(); go("overview"); }}>查看示例</button><button className="button secondary" disabled={!store.saved} onClick={() => { store.restoreSaved(); go("overview"); }}>恢复我的档案</button></div></div><div className="settings-block"><h3>金额隐私</h3><p>隐藏总览、持仓和测算金额，适合共享屏幕时使用。</p><button className="button secondary" onClick={() => setPrivacy(!privacy)}>{privacy ? <Eye size={16} /> : <EyeOff size={16} />}{privacy ? "显示金额" : "隐藏金额"}</button></div></section><section className="panel"><div className="panel-heading"><h2>数据与计算边界</h2><button className="text-button" onClick={() => setDetails(true)}>数据状态</button></div>{[{ name: "即时行情", text: "东方财富提供国际现货黄金和美元指数，美元人民币汇率由定时采集补充。显示各自供应商时间，实际延迟未知。" }, { name: "日线与基金净值", text: "纳指 100 采用 Nasdaq 在 FRED 发布的日收盘值，按美国交易日比较。东方财富提供 COMEX 连续期货和 019442 已公布净值。" }, { name: "刷新与数据缺失", text: "页面前台每60秒尝试获取公开行情；基金净值与备用行情由 GitHub Actions 定时更新。失败时标明快照，不作为即时价格触发。" }, { name: "计算模型", text: "配置比例与压力跌幅是显式假设，不使用承诺年化收益。只计算已录入资产，不是完整家庭资产负债表。" }, { name: "行情服务", text: "第三方公开报价的观察版本，不保证交易级时效；后续可替换授权实时数据源。" }].map(i => <div className="settings-block" key={i.name}><h3>{i.name}</h3><p>{i.text}</p></div>)}<a className="text-button source-link" href="https://www.sge.com.cn/sjzx/rzxxs/1000000010" target="_blank" rel="noreferrer">上金所行情产品说明<ArrowUpRight size={15} /></a></section></div>}
   <footer className="page-footer"><span><Leaf size={14} />青览 · 让每一笔钱有安排</span><span>数据有时差，投资有波动。规划供你评估与决策。</span><button onClick={() => setDetails(true)}>数据来源与计算说明</button></footer></main></div>

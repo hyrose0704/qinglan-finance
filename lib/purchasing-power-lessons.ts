@@ -30,6 +30,6 @@ export const PURCHASING_POWER_LESSONS: LessonContent[] = [
     options: ["增加4%", "再扣一次管理费才能计算", "约减少0.95%"], answer: 2,
     explanation: "1.04 ÷ 1.05 − 1 ≈ −0.95%。账户中原来的100元增长到104元，同一组原价100元的商品已涨到105元。",
     task: "选一个两年后的生活目标，分别写下今天的价格、假设涨幅和两年后所需金额，再用税费后收益检查是否有缺口。",
-    source: { title: "圣路易斯联邦储备银行 · 用价格水平比较不同时期的购买力", url: "https://www.stlouisfed.org/open-vault/2023/july/real-values-how-they-are-used" },
+    source: { title: "欧洲央行 · 名义利率、实际利率和购买力（文中减法为近似，课内按价格比精算）", url: "https://www.ecb.europa.eu/ecb-and-you/explainers/tell-me/html/nominal_and_real_interest_rates.en.html" },
   },
 ];

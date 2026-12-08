@@ -1,11 +1,14 @@
 import { useRef, useState } from "react";
 import { BookOpen, CheckCircle2, FlaskConical, GraduationCap } from "lucide-react";
 import { compoundScenario, learningStress, qdiiScenario, recoveryReturn } from "@/lib/allocation";
-import { LESSONS, TRACKS, readLearningProgress, type ResearchLesson, type Track } from "@/lib/curriculum";
+import { LESSONS, TRACKS, levelOf, readLearningProgress, type ResearchLesson, type Track } from "@/lib/curriculum";
 import { money, type Profile, type calculate } from "@/lib/finance";
 import { useLocalRecord } from "./useLocalRecord";
 import { KnowledgeSearch } from "./KnowledgeSearch";
 import { EquityScenarioLab } from "./EquityScenarioLab";
+import { books, paths, readings, sourceCount } from "@/lib/reading-guide";
+import { Bookshelf, ReadingPaths, ContinueReading } from "./ReadingGuide";
+import { LessonExperiment } from "./LessonExperiment";
 import "../research-learning.css";
 
 interface Props {
@@ -76,7 +79,7 @@ function ResearchCase({ lesson }: { lesson: ResearchLesson }) {
       <dt>如何解读</dt><dd>{example.interpretation}</dd>
       <dt>什么会改变判断</dt><dd>{example.falsifier}</dd>
     </dl>
-    <a href={lesson.source.url} target="_blank" rel="noreferrer">{lesson.source.title} ↗</a>
+
   </section>;
 }
 
@@ -88,9 +91,16 @@ export function LearningCenter({ profile, balances, privacy, topic, selectTopic,
   const currentTrack = LESSONS.filter(item => item.track === lesson.track);
   const articleTitle = useRef<HTMLHeadingElement>(null);
   const lab = useRef<HTMLDivElement>(null);
+  const guide = useRef<HTMLDivElement>(null);
+  const guideMode = topic === "books" || topic === "paths";
+  const hasLab = ["basics","company","valuation"].includes(lesson.track);
   function openLesson(id: string) {
     selectTopic(id);
     requestAnimationFrame(() => {
+      if (id === "books" || id === "paths") {
+        guide.current?.scrollIntoView({block:"start"});
+        return;
+      }
       articleTitle.current?.focus({ preventScroll: true });
       articleTitle.current?.scrollIntoView({ block: "start" });
     });
@@ -119,11 +129,19 @@ export function LearningCenter({ profile, balances, privacy, topic, selectTopic,
 
   return <div className="learning-center">
     <section className="learning-hero"><div>
-      <h2>从管理收支，到读懂一份财报</h2><p>{LESSONS.length} 节课涵盖资金基础、公司财报、估值和组合风险。可以按顺序学习，也可以选一个问题，跟着案例计算。答题进度保存在当前浏览器。</p></div>
+      <h2>从自己的投资问题开始读</h2><p>{Object.keys(TRACKS).length} 个主题 · {LESSONS.length} 节课 · {sourceCount} 个去重资料链接</p><p>读经典著作的思路，用案例检验判断，再对照原文。随堂题进度保存在当前浏览器。</p></div>
       <div className="course-progress"><GraduationCap size={28} /><strong>{passed}<small> / {LESSONS.length}</small></strong><span>节随堂题已答对</span></div>
     </section>
     {progress.error && <p className="warning-box" role="status">{progress.error}</p>}
+    {!guideMode && topic !== lesson.id && <p className="warning-box">未找到这节课，已打开第一课。可以按标题重新搜索。</p>}
     <KnowledgeSearch learn={openLesson} />
+    <div ref={guide} className="guide-tabs" role="group" aria-label="浏览知识库">
+      <button aria-pressed={!guideMode} onClick={() => selectTopic(lesson.id)}>课程目录 · {LESSONS.length}</button>
+      <button aria-pressed={topic === "books"} onClick={() => selectTopic("books")}>经典书架 · {books.length}</button>
+      <button aria-pressed={topic === "paths"} onClick={() => selectTopic("paths")}>学习路线 · {paths.length}</button>
+    </div>
+    {topic === "books" ? <Bookshelf learn={openLesson} progress={progress.record}/> :
+      topic === "paths" ? <ReadingPaths learn={openLesson} progress={progress.record}/> : <>
     <div className="research-tracks" role="group" aria-label="选择学习主题">
       {(Object.keys(TRACKS) as Track[]).map(track => {
         const list = LESSONS.filter(item => item.track === track);
@@ -144,15 +162,16 @@ export function LearningCenter({ profile, balances, privacy, topic, selectTopic,
           className={item.id === lesson.id ? "active" : ""} onClick={() => openLesson(item.id)}>
           <span className={`lesson-state ${progress.record[item.id] === item.answer ? "passed" : ""}`}>
             {progress.record[item.id] === item.answer ? <CheckCircle2 size={19} /> : <BookOpen size={18} />}
-          </span><span><b>{item.title}</b><small>约 {item.minutes} 分钟{progress.record[item.id] === item.answer ? " · 随堂题已答对" : ""}</small></span>
+          </span><span><b>{item.title}</b><small>{levelOf(item)} · 约 {item.minutes} 分钟{progress.record[item.id] === item.answer ? " · 随堂题已答对" : ""}</small></span>
         </button>)}
       </nav>
       <article className="panel lesson-content" aria-labelledby="lesson-title">
-        <div className="lesson-label"><span className="badge">约{lesson.minutes}分钟</span>{complete && <span className="badge green">本课随堂题已答对</span>}</div>
+        <div className="lesson-label"><span className="badge">{levelOf(lesson)} · 约{lesson.minutes}分钟</span>{complete && <span className="badge green">本课随堂题已答对</span>}</div>
         <h2 id="lesson-title" tabIndex={-1} ref={articleTitle}>{lesson.title}</h2><p className="lesson-goal">{lesson.goal}</p>
         {lesson.sections.map(section => <section className="lesson-section" key={section.title}><h3>{section.title}</h3><p>{section.text}</p></section>)}
         {lesson.track === "basics" ? <aside className="personal-example"><strong>{profile.mode === "demo" ? "用演示资金理解" : "联系你的已录入资金"}</strong>
           <p>{context[lesson.id]}</p><button className="text-button" onClick={plan}>带着这个概念看资金规划</button></aside> : <ResearchCase lesson={lesson} />}
+        <LessonExperiment key={lesson.id} id={lesson.id}/>
         <fieldset className="lesson-quiz"><legend>用一道题检查理解</legend><p>{lesson.question}</p>
           {lesson.options.map((option, optionIndex) => <label key={option}>
             <input type="radio" name={`quiz-${lesson.id}`} checked={selected === optionIndex}
@@ -166,17 +185,19 @@ export function LearningCenter({ profile, balances, privacy, topic, selectTopic,
           </div>}
         </fieldset>
         <div className="lesson-task"><h3>今天做一件事</h3><p>{lesson.task}</p></div>
-        {lesson.track === "basics" && <div className="lesson-source"><span>继续阅读</span>
-          {[lesson.source, ...(lesson.furtherReading || [])].map(source => <div key={source.url}>
+        <div className="lesson-source course-sources"><span>原文、数据与延伸阅读</span>
+          {readings(lesson).map(source => <div key={source.url}>
             <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>
-          </div>)}</div>}
-        <div className="lesson-actions"><button className="button secondary" onClick={() => {
+          </div>)}</div>
+        <ContinueReading id={lesson.id} learn={openLesson} progress={progress.record}/>
+        <div className="lesson-actions">{hasLab ? <button className="button secondary" onClick={() => {
           lab.current?.focus({ preventScroll: true }); lab.current?.scrollIntoView({ block: "start" });
-        }}>{lesson.track === "basics" ? "打开计算实验" : "打开估值情景实验"}</button>
+        }}>{lesson.track === "basics" ? "打开计算实验" : "打开估值情景实验"}</button> : <button className="button secondary" onClick={() => openLesson("paths")}>查看学习路线</button>}
           <button className="button primary" onClick={() => index < LESSONS.length - 1 ? openLesson(LESSONS[index + 1].id) : plan()}>
             {index < LESSONS.length - 1 ? "继续下一课" : "把所学用到规划"}</button></div>
       </article>
     </div>
-    <div tabIndex={-1} ref={lab} className="research-lab-anchor">{lesson.track === "basics" ? <LearningLab /> : <EquityScenarioLab />}</div>
+    {hasLab && <div tabIndex={-1} ref={lab} className="research-lab-anchor">{lesson.track === "basics" ? <LearningLab /> : <EquityScenarioLab />}</div>}
+    </>}
   </div>;
 }

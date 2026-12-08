@@ -1,7 +1,13 @@
-const { LESSONS, TRACKS, readLearningProgress } = require("../../utils/shared.js");
+const { LESSONS, TRACKS, levelOf, readLearningProgress } = require("../../utils/shared.js");
 const { readSetting, writeSetting, copySource } = require("../../utils/platform.js");
 
 const progressKey = "qinglan-learning-v1";
+const experiments = {
+  qdii: { mode: "currency", title: "QDII 汇率" },
+  risk: { mode: "recovery", title: "亏损与回本" },
+  fees: { mode: "compound", title: "复利与费用" },
+  "active-arithmetic": { mode: "compound", title: "复利与费用" },
+};
 
 Page({
   data: { lesson: null, selected: -1, feedback: "" },
@@ -11,8 +17,11 @@ Page({
     if (!lesson) return;
     const progress = readLearningProgress(readSetting(progressKey, {}));
     this.lesson = lesson;
+    const next = LESSONS[index + 1];
     this.setData({
-      lesson, next: LESSONS[index + 1]?.id || "", track: TRACKS[lesson.track],
+      lesson, level: levelOf(lesson), track: TRACKS[lesson.track],
+      next: next?.id || "", nextTitle: next?.title || "",
+      lab: experiments[lesson.id] || (lesson.track === "valuation" ? { mode: "valuation", title: "盈利与估值" } : null),
       sources: [lesson.source, ...(lesson.furtherReading || [])], passed: progress[lesson.id] === lesson.answer,
     });
   },
@@ -21,7 +30,7 @@ Page({
     const selected = Number(event.currentTarget.dataset.answer);
     if (!lesson || !Number.isInteger(selected) || selected < 0 || selected >= lesson.options.length) return;
     if (selected !== lesson.answer) {
-      this.setData({ selected, feedback: "再试一次。可以回到上方核对计算依据。" });
+      this.setData({ selected, feedback: "这次没选对。" + lesson.explanation + " 可以再答一次。" });
       return;
     }
     const saved = writeSetting(progressKey, { ...readLearningProgress(readSetting(progressKey, {})), [lesson.id]: selected });
@@ -30,8 +39,7 @@ Page({
   },
   next() { wx.redirectTo({ url: "/pages/lesson/index?id=" + encodeURIComponent(this.data.next) }); },
   openLab() {
-    const mode = this.lesson?.id === "qdii" ? "currency" : this.lesson?.track === "basics" ? "compound" : "valuation";
-    wx.navigateTo({ url: "/pages/lab/index?mode=" + mode });
+    if (this.data.lab) wx.navigateTo({ url: "/pages/lab/index?mode=" + this.data.lab.mode });
   },
   goPlan() { wx.switchTab({ url: "/pages/plan/index" }); },
   copySource,

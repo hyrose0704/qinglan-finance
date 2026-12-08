@@ -2,27 +2,36 @@
   <view class="hero">
     <text class="hero-overline">{{completed}} / {{total}} 节随堂题已答对</text>
     <view class="hero-title">投资知识</view>
-    <text class="hero-date">从现金流和资产配置，到读财报、估值与检验假设。</text>
+    <text class="hero-date">按主题学习，或从一本书、一位作者、一个持仓问题开始。</text>
   </view>
   <view class="card">
-    <view class="section-title">查一个问题</view>
-    <input class="input field" value="{{query}}" bindinput="search" placeholder="例如：汇率、现金流、市盈率" placeholder-class="placeholder" maxlength="160" />
+    <view class="row">
+      <view class="section-title">搜索全部课程</view>
+      <button wx:if="{{query}}" class="clear-search" bindtap="clearSearch">清空</button>
+    </view>
+    <input class="input field" value="{{query}}" bindinput="search" placeholder="搜书名、作者或术语，如博格、跟踪误差" placeholder-class="placeholder" maxlength="160" confirm-type="search" />
+    <text wx:if="{{query && !searching}}" class="detail">请输入至少两个字或字母。</text>
     <block wx:if="{{searching}}">
-      <view wx:for="{{results}}" wx:key="lessonId" class="ledger">
-        <button class="full-link" data-id="{{item.lessonId}}" bindtap="openLesson">{{item.lessonTitle}} <text>›</text></button>
-        <text class="detail">{{item.text}}</text>
+      <view wx:for="{{results}}" wx:key="id" class="ledger">
+        <button class="full-link" data-id="{{item.id}}" bindtap="openLesson">{{item.title}} <text>›</text></button>
+        <text class="small">{{item.topic}} · {{item.level}} · {{item.minutes}} 分钟{{item.done ? ' · 已答对' : ''}}</text>
+        <text class="detail excerpt">{{item.heading}} · {{item.text}}</text>
       </view>
-      <text wx:if="{{!results.length}}" class="detail">没找到相近的课程。试试缩短为一个术语。</text>
+      <text wx:if="{{!results.length}}" class="detail">没找到相近课程。可以试试作者姓氏、书名片段或一个术语。</text>
+      <text wx:if="{{results.length === 12}}" class="detail">最多展示 12 节相关课程。可补充关键词缩小范围。</text>
     </block>
   </view>
   <view class="card">
-    <view class="section-title">课程</view>
-    <view class="segmented">
-      <button wx:for="{{tracks}}" wx:key="id" class="segment {{item.id === track ? 'active' : ''}}" data-id="{{item.id}}" bindtap="setTrack">{{item.title}}</button>
+    <view class="section-title">按主题学习</view>
+    <view class="topic-grid">
+      <button wx:for="{{tracks}}" wx:key="id" class="topic {{item.id === track ? 'active' : ''}}" data-id="{{item.id}}" bindtap="setTrack">
+        <text>{{item.title}}</text>
+        <text class="topic-count">{{item.completed}} / {{item.total}} 节已答对</text>
+      </button>
     </view>
     <view wx:for="{{rows}}" wx:key="id" class="ledger">
       <button class="full-link" data-id="{{item.id}}" bindtap="openLesson">{{item.title}} <text>›</text></button>
-      <text class="small">{{item.minutes}} 分钟{{item.done ? ' · 已答对' : ''}}</text>
+      <text class="small">{{item.level}} · {{item.minutes}} 分钟{{item.done ? ' · 已答对' : ''}}</text>
     </view>
   </view>
   <view class="card tinted">

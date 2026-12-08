@@ -51,6 +51,67 @@ test("WeChat builds every tab, shares lessons and validates market sources witho
   assert.equal(shared.searchKnowledge("QDII 汇率")[0].lessonId, "qdii");
 });
 
+test("WeChat learning finds authors and books, explains retries and keeps earlier progress", () => {
+  const shared = include("utils/shared.js");
+  const key = "qinglan-learning-v1";
+  const saved = new Map([[key, JSON.stringify({ cash: 1 })]]);
+  let copied = "", destination = "";
+  const wx = {
+    getStorageSync: name => saved.get(name),
+    setStorageSync: (name, value) => saved.set(name, value),
+    setClipboardData: ({ data }) => { copied = data; },
+    navigateTo: ({ url }) => { destination = url; },
+  };
+  const platform = { exports: {} };
+  runInNewContext(readFileSync(join(runtime, "utils/platform.js"), "utf8"), { module: platform, wx });
+  function loadPage(name) {
+    let page;
+    runInNewContext(readFileSync(join(runtime, "pages", name, "index.js"), "utf8"), {
+      wx, Page: value => { page = value; },
+      require: file => file.endsWith("/shared.js") ? shared : platform.exports,
+    });
+    page.setData = values => Object.assign(page.data, values);
+    return page;
+  }
+  const tap = dataset => ({ currentTarget: { dataset } });
+  const learn = loadPage("learn");
+  learn.onShow();
+  assert.equal(learn.data.tracks.length, 8);
+  assert.equal(learn.data.completed, 1);
+  for (const term of ["博格", "A Random Walk Down Wall Street", "跟踪误差"]) {
+    learn.search({ detail: { value: term } });
+    const expected = term === "跟踪误差" ? "tracking-difference" : "active-arithmetic";
+    assert.ok(learn.data.results.some(row => row.id === expected && row.level), term);
+  }
+  learn.search({ detail: { value: "组合" } });
+  assert.ok(learn.data.results.length > 3 && learn.data.results.length <= 12);
+  learn.setTrack(tap({ id: "funds" }));
+  assert.equal(learn.data.searching, false);
+  assert.ok(learn.data.rows.some(item => item.level === "深入"));
+
+  const lesson = loadPage("lesson");
+  lesson.onLoad({ id: "tracking-difference" });
+  const content = lesson.data.lesson;
+  assert.equal(lesson.data.level, "深入");
+  assert.ok(lesson.data.sources.length > 1);
+  lesson.copySource(tap({ url: lesson.data.sources[1].url }));
+  assert.equal(copied, content.furtherReading[0].url);
+  lesson.openLab();
+  assert.equal(destination, "");
+  lesson.answer(tap({ answer: (content.answer + 1) % content.options.length }));
+  assert.ok(lesson.data.feedback.includes(content.explanation));
+  assert.deepEqual(JSON.parse(saved.get(key)), { cash: 1 });
+  lesson.answer(tap({ answer: content.answer }));
+  learn.onShow();
+  assert.equal(learn.data.completed, 2);
+  assert.equal(learn.data.tracks.find(t => t.id === "funds").completed, 1);
+  assert.deepEqual(JSON.parse(saved.get(key)), { cash: 1, [content.id]: content.answer });
+  const valuation = loadPage("lesson");
+  valuation.onLoad({ id: "peer-multiples" });
+  valuation.openLab();
+  assert.equal(destination, "/pages/lab/index?mode=valuation");
+});
+
 test("native brief and editor format matched gold, pending NAV, privacy and explicitly confirmed zero", () => {
   const { editionView, number } = include("utils/view.js");
   const { EMPTY_PROFILE, createProfileDraft, saveProfileDraft } = include("utils/shared.js");

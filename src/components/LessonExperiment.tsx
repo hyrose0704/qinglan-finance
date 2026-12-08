@@ -1,0 +1,124 @@
+import { useState } from "react";
+import { goalFunding, safetyMargin, signalEvidence, withdrawalPath } from "@/lib/lesson-experiments";
+import "../lesson-experiment.css";
+
+const format = (n: number, digits = 2) => n.toLocaleString("zh-CN", { maximumFractionDigits: digits });
+const yuan = (n: number) => format(n) + " 元";
+const pct = (n: number | null) => n === null ? "无定义" : format(n * 100) + "%";
+type Panel = { title: string; main: string; rows: [string, string][] };
+type Experiment = {
+  title: string;
+  fields: [string, number][];
+  hint: string;
+  compare: (values: number[]) => { panels: Panel[]; takeaway: string } | null;
+};
+
+const experiments = new Map<string, Experiment>([
+  ["goal-funding", {
+    title: "每月要存多少，才能按时付款？",
+    fields: [["到期目标 / 元", 120000], ["专用本金 / 元", 50000], ["月数", 36], ["月净收益率 / %", 0.2], ["每月可存 / 元", 1850]],
+    hint: "每月末存一次。金额须非负，月数为 1 至 600 的整数，月净收益率大于 −100% 且不超过 100%。",
+    compare: ([target, principal, months, rate, saving]) => {
+      const assumed = goalFunding(target, principal, months, rate, saving);
+      const flat = goalFunding(target, principal, months, 0, saving);
+      if (!assumed || !flat) return null;
+      const panel = (title: string, x: NonNullable<typeof assumed>): Panel => ({
+        title, main: "每月约需 " + yuan(x.required),
+        rows: [["按可存金额到期", yuan(x.projected)], [x.gap < 0 ? "到期缺口" : "超出目标", yuan(Math.abs(x.gap))]],
+      });
+      return {
+        panels: [panel("按填写的月收益率", assumed), panel("若收益为零", flat)],
+        takeaway: (flat.gap < 0 ? "零收益时仍差 " + yuan(-flat.gap) + "。试着延长月数，或增加每月储蓄。" : "即使收益为零，按当前金额也能达到目标。试试付款提前半年会怎样。")
+          + " 月储蓄显示近似值，实际安排可向上取整。",
+      };
+    },
+  }],
+  ["sequence-risk", {
+    title: "把两年收益对调，提款还能照常吗？",
+    fields: [["起始本金 / 万元", 100], ["每年末计划取 / 万元", 10], ["收益 A / %", -20], ["收益 B / %", 25]],
+    hint: "先计算当年收益，再从余额中提款。金额须非负，年收益率最低 −100%。余额不足时只取剩余金额，缺口单列。",
+    compare: ([start, draw, a, b]) => {
+      const ab = withdrawalPath(start, draw, a, b), ba = withdrawalPath(start, draw, b, a);
+      if (!ab || !ba) return null;
+      const wan = (n: number) => format(n, 4) + " 万元";
+      const panel = (title: string, x: NonNullable<typeof ab>): Panel => ({
+        title, main: "最终剩 " + wan(x.balance),
+        rows: [["第一年取后余额", wan(x.years[0].balance)], ["两年实际取出", wan(x.years[0].taken + x.years[1].taken)], ["未满足提款", wan(x.unmet)]],
+      });
+      return {
+        panels: [panel("先 A 后 B", ab), panel("先 B 后 A", ba)],
+        takeaway: "两条路径期末相差 " + wan(Math.abs(ab.balance - ba.balance)) + "。"
+          + (ab.unmet || ba.unmet ? "至少一条路径无法按计划提款。余额相同也可能有不同的支出缺口。"
+            : draw === 0 ? "没有提款时，两个增长因子的乘法顺序不影响终值。" : "首年取走的资金无法参与第二年回报。把提款改成 0 再比较。"),
+      };
+    },
+  }],
+  ["base-rates", {
+    title: "信号触发后，跑赢基准的比例是多少？",
+    fields: [["公告总次数", 1000], ["其中跑赢次数", 100], ["跑赢且触发次数", 80], ["未跑赢但触发次数", 180]],
+    hint: "填非负整数，总次数须大于零。跑赢次数不能超过总数，触发次数不能超过各自组内样本数。",
+    compare: ([total, wins, hits, falseAlarms]) => {
+      const x = signalEvidence(total, wins, hits, falseAlarms);
+      if (!x) return null;
+      return {
+        panels: [
+          { title: "已知跑赢，信号触发了吗？", main: pct(x.recall),
+            rows: [["跑赢样本", format(wins)], ["其中触发", format(hits)], ["其中漏报", format(x.missed)]] },
+          { title: "已知触发，后来跑赢了吗？", main: pct(x.posterior),
+            rows: [["触发样本", format(x.triggered)], ["其中跑赢", format(hits)], ["其中误报", format(falseAlarms)]] },
+        ],
+        takeaway: "全样本跑赢比例为 " + pct(x.prior) + "，未跑赢样本中的误报率为 " + pct(x.falsePositiveRate) + "。"
+          + (x.triggered ? "触发后跑赢比例用 " + format(hits) + " 除以 " + format(x.triggered) + "。只改误报次数，观察哪个比例会变。历史比例无法保证下一次结果。" : "没有触发样本，无法估计看到信号后跑赢的比例。"),
+      };
+    },
+  }],
+  ["value-margin-of-safety", {
+    title: "安全边际能承受现金流和回报要求一起变动吗？",
+    fields: [["每股报价 / 元", 28], ["基准年现金 / 元每股", 4], ["基准要求年回报 / %", 10], ["对照年现金 / 元每股", 3], ["对照要求年回报 / %", 12]],
+    hint: "假设每年末分配相同金额并永久持续。每股价值＝每年每股可分配现金÷要求年回报率。报价和回报率须为正，现金须非负。",
+    compare: ([price, cash, rate, otherCash, otherRate]) => {
+      const base = safetyMargin(price, cash, rate), other = safetyMargin(price, otherCash, otherRate);
+      if (!base || !other) return null;
+      const panel = (title: string, x: NonNullable<typeof base>): Panel => ({
+        title, main: "每股估值 " + yuan(x.value),
+        rows: [["按估值算折价", pct(x.discount)], ["从报价到估值的变动", pct(x.priceChange)], ["支撑报价所需年现金", yuan(x.breakEvenCash)]],
+      });
+      return {
+        panels: [panel("基准假设", base), panel("对照假设", other)],
+        takeaway: "折价以估值为分母，负值表示报价高于估值。价格变动以报价为分母，未计时间和分红。"
+          + (base.value === 0 || other.value === 0 ? "估值为零时无法计算折价率。" : "把一组年现金改为支撑报价所需金额，观察折价如何接近零。"),
+      };
+    },
+  }],
+]);
+
+function Exercise({ lesson }: { lesson: Experiment }) {
+  const initial = () => lesson.fields.map(([, value]) => String(value));
+  const [inputs, setInputs] = useState(initial);
+  const values = inputs.map(raw => /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw.trim()) ? Number(raw) : NaN);
+  const result = lesson.compare(values);
+  return <section className="lesson-exercise">
+    <div className="le-head"><span>随课实验 · 教学假设</span>
+      <button type="button" onClick={() => setInputs(initial())}>重置为课内示例</button></div>
+    <h3>{lesson.title}</h3>
+    <p>{lesson.hint} 修改后即时试算，不读取或写入资金档案。</p>
+    <div className="le-fields">{lesson.fields.map(([label], i) =>
+      <label key={label}>{label}<input type="text" inputMode={lesson === experiments.get("base-rates") ? "numeric" : "text"}
+        autoComplete="off" maxLength={18} value={inputs[i]}
+        onChange={e => setInputs(inputs.map((v, j) => i === j ? e.target.value : v))} /></label>
+    )}</div>
+    <div aria-live="polite" aria-atomic="true">
+      {result ? <><div className="le-panels">{result.panels.map(panel =>
+        <div className="le-panel" key={panel.title}><span>{panel.title}</span><strong>{panel.main}</strong>
+          <dl>{panel.rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+        </div>
+      )}</div><p className="le-takeaway">{result.takeaway}</p></>
+        : <p className="le-error">暂时无法计算。请填全数字并核对上方范围，负数可输入减号，百分比只填数值。</p>}
+    </div>
+  </section>;
+}
+
+export function LessonExperiment({ id }: { id: string }) {
+  const lesson = experiments.get(id);
+  return lesson ? <Exercise key={id} lesson={lesson} /> : null;
+}

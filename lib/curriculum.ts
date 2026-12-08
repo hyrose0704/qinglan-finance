@@ -1,13 +1,20 @@
 import { COMPANY_LESSONS } from "./company-lessons.ts";
 import { PURCHASING_POWER_LESSONS } from "./purchasing-power-lessons.ts";
 import { VALUATION_RISK_LESSONS } from "./valuation-risk-lessons.ts";
+import { PERSONAL_LIBRARY } from "./personal-library.ts";
+import { VALUE_LIBRARY } from "./value-library.ts";
+import { FUND_LIBRARY } from "./fund-library.ts";
+import { MACRO_LIBRARY } from "./macro-library.ts";
 
 export const TRACKS = {
-  basics: "资金基础", company: "公司与财报", valuation: "估值与预期", portfolio: "组合风险",
+  basics: "资金基础", household: "家庭规划", funds: "指数与基金", portfolio: "组合风险",
+  company: "公司与财报", valuation: "估值与预期", macro: "宏观与黄金", behavior: "行为与决策",
 } as const;
 export type Track = keyof typeof TRACKS;
 
 export interface LessonContent {
+  keywords?: string[];
+  level?: "进阶" | "深入";
   id: string;
   title: string;
   minutes: number;
@@ -145,11 +152,16 @@ const BASICS: LessonContent[] = [
   },
 ];
 
-export const LESSONS: Lesson[] = [
+const courses: Lesson[] = [
   ...[...BASICS, ...PURCHASING_POWER_LESSONS].map(lesson => ({ ...lesson, track: "basics" as const })),
   ...COMPANY_LESSONS,
   ...VALUATION_RISK_LESSONS,
+  ...PERSONAL_LIBRARY, ...FUND_LIBRARY, ...VALUE_LIBRARY, ...MACRO_LIBRARY,
 ];
+
+// Keep the sidebar, next lesson and WeChat navigation in the same order.
+export const LESSONS = Object.keys(TRACKS).flatMap(track => courses.filter(item => item.track === track));
+export const levelOf = (lesson: Lesson) => lesson.level || (lesson.track === "basics" ? "入门" : "进阶");
 
 export function lessonFromHash(hash: string): Lesson | undefined {
   if (!hash.startsWith("#learn/")) return undefined;

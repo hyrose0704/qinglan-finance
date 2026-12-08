@@ -1,15 +1,18 @@
 import { closedUsDay } from "./ndx.ts";
+import { additionalUS } from "./us-instruments.ts";
 
-export type Group = "个股" | "基金" | "板块";
-interface Instrument {
+export type Group = "指数" | "个股" | "基金" | "板块";
+export interface Instrument {
   symbol: string;
   name: string;
   group: Group;
   peer: string;
   watch: string;
+  url?: string;
 }
 
 export const universe: Instrument[] = [
+  ...additionalUS,
   { symbol: "NVDA", name: "英伟达", group: "个股", peer: "SOXX", watch: "对照云厂商的资本开支和数据中心订单，检查 GPU 需求能否转化为收入和毛利。" },
   { symbol: "AMD", name: "超威半导体", group: "个股", peer: "SOXX", watch: "核对加速卡出货指引和服务器份额，区分行业需求变化与公司竞争力变化。" },
   { symbol: "AVGO", name: "博通", group: "个股", peer: "SOXX", watch: "关注定制芯片与网络设备订单，再看软件业务的现金流能否抵消芯片周期波动。" },
@@ -77,13 +80,14 @@ export function parseHistory(payload: unknown, symbol: string, now: number): Ser
   return { symbol, collectedAt: new Date(now).toISOString(), closes };
 }
 
-export function readRadar(value: unknown, now: number): Radar | null {
+export function readRadar(value: unknown, now: number, instruments = universe, lastClose = closedThrough): Radar | null {
   const data = value as Radar;
   if (!Array.isArray(data?.series) || !(Date.parse(data.checkedAt) <= now + 60000)) return null;
-  const through = closedThrough(now);
+  const through = lastClose(now);
+  const symbols = new Set(instruments.map(item => item.symbol));
   const seen = new Set<string>();
   const series = data.series.filter(row => {
-    if (!universe.some(item => item.symbol === row?.symbol) || seen.has(row.symbol)
+    if (!symbols.has(row?.symbol) || seen.has(row.symbol)
       || !(Date.parse(row.collectedAt) <= Date.parse(data.checkedAt)) || !row.closes) return false;
     const entries = Object.entries(row.closes);
     if (!entries.length || !entries.every(([day, price]) => validDate(day, through) && Number.isFinite(price) && price > 0)) return false;
@@ -111,11 +115,15 @@ export function mergeRadar(sources: Series[], now: number): Radar {
   return { checkedAt: new Date(now).toISOString(), series: Array.from(newest.values()) };
 }
 
-export function radarRows(snapshot: Radar) {
-  const dates = Array.from(new Set(snapshot.series.flatMap(row => Object.keys(row.closes)))).sort().slice(-21);
+export function radarRows(snapshot: Radar, instruments = universe, reviewDate?: string) {
+  const bySymbol = new Map(instruments.map(item => [item.symbol, item]));
+  const series = snapshot.series.filter(row => bySymbol.has(row.symbol));
+  const dates = Array.from(new Set(series.flatMap(row => Object.keys(row.closes))))
+    .filter(day => !reviewDate || day <= reviewDate).sort().slice(-21);
   const date = dates.at(-1);
-  const rows = snapshot.series.flatMap(row => {
-    const item = universe.find(entry => entry.symbol === row.symbol);
+  if (reviewDate && date !== reviewDate) return { dates: [], rows: [] };
+  const rows = series.flatMap(row => {
+    const item = bySymbol.get(row.symbol);
     if (!item || !date || !row.closes[date]) return [];
     const close = row.closes[date];
     const prices = dates.map(day => row.closes[day]);
@@ -129,4 +137,14 @@ export function radarRows(snapshot: Radar) {
     return [{ ...item, close, prices, range, change, collectedAt: row.collectedAt }];
   });
   return { dates, rows };
+}
+
+export function sectorPerformance(rows: ReturnType<typeof radarRows>["rows"], period: Period) {
+  const ranked = rows.flatMap(row => {
+    const change = row.change(period);
+    return row.group === "板块" && change !== null ? [{ ...row, performance: change }] : [];
+  }).sort((a, b) => b.performance - a.performance);
+  const up = ranked.filter(row => row.performance > 0).length;
+  const down = ranked.filter(row => row.performance < 0).length;
+  return { total: ranked.length, up, down, flat: ranked.length - up - down, first: ranked[0], last: ranked.at(-1) };
 }

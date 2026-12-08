@@ -1,4 +1,4 @@
-type Snapshot = "market.json" | "brief.json" | "radar.json";
+type Snapshot = "market.json" | "brief.json" | "radar.json" | "china-radar.json" | "china-movers.json";
 
 async function read(url: string) {
   const response = await fetch(url, {

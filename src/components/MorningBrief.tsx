@@ -5,6 +5,8 @@ import { interpretMorningEdition } from "@/lib/brief-interpretation";
 import { money, type Profile } from "@/lib/finance";
 import { BriefHoldingsImpact } from "./BriefHoldingsImpact";
 import { readPublicSnapshot } from "@/lib/public-snapshot";
+import { benchmarks, chinaUniverse } from "@/lib/china-radar";
+import { radarRows, sectorPerformance, type Radar } from "@/lib/market-radar";
 import "../morning.css";
 
 function clock(value: string) {
@@ -35,7 +37,32 @@ function MarketMove({ move, reviewDate }: { move?: BriefMovement; reviewDate: st
   </article>;
 }
 
+function ChinaRecap({ snapshot, date }: { snapshot: Radar | null; date: string }) {
+  if (!snapshot) return <p className="morning-help">A 股收盘数据暂待核对。</p>;
+  const { dates, rows } = radarRows(snapshot, chinaUniverse, date);
+  const indices = benchmarks.map(code => rows.find(row => row.symbol === code));
+  const sectors = sectorPerformance(rows, 1);
+  const { first: strongest, last: weakest } = sectors;
+  if (!rows.length) return <p className="morning-help">{date} 暂无可核验的 A 股收盘记录，可能休市或数据待补。</p>;
+  return <section className="brief-china" aria-label="A 股复盘">
+    <h3>A 股复盘</h3>
+    <div className="brief-china-indices">{indices.map((row, i) => row && <a key={benchmarks[i]} href={row.url} target="_blank" rel="noreferrer">
+      {row.name} ↗ <strong>{money(row.close, 2)}</strong>
+      {row.change(1) !== null && <span className={row.change(1)! >= 0 ? "up" : "down"}>{signedChange(row.change(1)!)}</span>}
+    </a>)}</div>
+    {strongest && weakest && strongest.performance > weakest.performance && <>
+      <p>跟踪的 {sectors.total} 只板块 ETF 中，{sectors.up} 只上涨，{sectors.flat} 只持平，{sectors.down} 只下跌。
+        <a href={strongest.url} target="_blank" rel="noreferrer">{strongest.name}</a>表现最强（{signedChange(strongest.performance)}），
+        <a href={weakest.url} target="_blank" rel="noreferrer">{weakest.name}</a>表现最弱（{signedChange(weakest.performance)}）。</p>
+      <p>接下来关注{strongest.name}板块。{strongest.watch}</p>
+    </>}
+    <small>腾讯证券未复权收盘数据 · {dates.at(-2) ? `比较 ${dates.at(-2)} 至 ${date}` : date} · 按最近核验的历史行情补充</small>
+    <a href="#market-radar">查看 A 股行情与涨跌榜 →</a>
+  </section>;
+}
+
 interface Props {
+  china: Radar | null;
   profile: Profile;
   privacy: boolean;
   loadingProfile: boolean;
@@ -43,7 +70,7 @@ interface Props {
   expandedByDefault?: boolean;
 }
 
-export function MorningBrief({ profile, privacy, loadingProfile, editProfile, expandedByDefault = false }: Props) {
+export function MorningBrief({ china, profile, privacy, loadingProfile, editProfile, expandedByDefault = false }: Props) {
   const [archive, setArchive] = useState<BriefArchive | null>(null), [date, setDate] = useState("");
   const [expanded, setExpanded] = useState(expandedByDefault), [loading, setLoading] = useState(false), [error, setError] = useState("");
   const inFlight = useRef(false);
@@ -79,6 +106,7 @@ export function MorningBrief({ profile, privacy, loadingProfile, editProfile, ex
         {["domestic", "nasdaq", "fund"].map(id => <MarketMove key={id} move={edition.movements.find(row => row.id === id)} reviewDate={edition.reviewDate} />)}
       </div>
       <BriefHoldingsImpact profile={profile} edition={edition} privacy={privacy} loadingProfile={loadingProfile} editProfile={editProfile} />
+      <ChinaRecap snapshot={china} date={edition.reviewDate} />
       <h3 className="brief-analysis-title">可能的原因与接下来的关注点</h3>
       <div className="brief-readings">{interpretMorningEdition(edition).map(item => <article key={item.asset}>
         <h4>{item.title}</h4>

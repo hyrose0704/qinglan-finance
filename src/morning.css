@@ -7,6 +7,14 @@
 @media(max-width:600px){.morning-brief,.domestic-gold{padding:22px 18px}.morning-heading h2{font-size:21px}.morning-bottom{align-items:flex-start;flex-direction:column}.morning-moves>article{padding:15px 12px}.morning-moves strong{font-size:21px}.morning-overview{font-size:15px}.domestic-gold-price>b{margin-left:0}.domestic-gold-price>strong{font-size:33px}.domestic-gold-label{flex-wrap:wrap}.morning-news article>p,.morning-analysis p{font-size:16px}}
 
 #morning-brief { scroll-margin-top: 20px; }
+#market-radar { scroll-margin-top: 20px; }
+.brief-china { margin: 22px 0; padding: 18px 0; border-block: 1px solid #dce5dd; color: #425e4c; font-size: 14px; line-height: 1.85; }
+.brief-china h3 { font-size: 18px; color: #294f39; }
+.brief-china-indices { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 12px 0; }
+.brief-china-indices strong { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.brief-china p a,.brief-china > a { text-decoration: underline; text-underline-offset: 3px; }
+.brief-china small { display: block; margin: 8px 0; color: #597264; }
+@media(max-width:720px){.brief-china-indices{grid-template-columns:1fr 1fr}}
 .brief-dateline { color: #536b5a; font-size: 14px; line-height: 1.8; margin: 15px 0; }
 .brief-primary-quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid #dce5dd; background: #f8faf7; }
 .brief-quote { padding: 15px 17px; min-width: 0; }

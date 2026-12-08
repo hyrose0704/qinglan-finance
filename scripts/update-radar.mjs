@@ -39,8 +39,10 @@ if (now - last >= 3600000 || closedThrough(last) !== through || process.argv.inc
       console.warn(`${item.symbol}: ${error.message}. Retaining dated observations if available.`);
     }
   }
-  for (let i = 0; i < universe.length; i += 4) {
+  // Bound provider outages so the larger watchlist cannot hold up the morning brief.
+  for (let i = 0; i < universe.length && Date.now() - now < 80000; i += 4) {
     await Promise.all(universe.slice(i, i + 4).map(collect));
+    if (i >= 8 && !fresh.length) break;
   }
 }
 const snapshot = mergeRadar([...previous, ...fresh], fresh.length ? Date.now() : last);

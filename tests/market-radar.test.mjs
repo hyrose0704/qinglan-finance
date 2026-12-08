@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { closedThrough, mergeRadar, parseHistory, radarRows, readRadar, universe } from "../lib/market-radar.ts";
+import { closedThrough, mergeRadar, parseHistory, radarRows, readRadar, sectorPerformance, universe } from "../lib/market-radar.ts";
 
 const now = Date.parse("2026-12-08T01:00:00Z");
 const collectedAt = new Date(now).toISOString();
@@ -58,7 +58,20 @@ test("twenty-session performance uses 21 closes and a separate trailing 20-close
 });
 
 test("all comparison funds are tracked and invalid snapshots stay unavailable", () => {
+  assert.equal(new Set(universe.map(item => item.symbol)).size, universe.length);
   assert.ok(universe.every(item => universe.some(peer => peer.symbol === item.peer && peer.symbol !== item.symbol)));
   assert.equal(readRadar({ checkedAt: collectedAt, series: [series("QQQ", { "2026-12-07": null })] }, now), null);
   assert.equal(readRadar({ checkedAt: collectedAt, series: [series("QQQ", { "2026-12-09": 1 })] }, now), null);
+});
+
+test("sector breadth counts flat observations and excludes stocks and missing returns", () => {
+  const pair = (symbol, close) => series(symbol, { "2026-12-04": 100, "2026-12-07": close });
+  const snapshot = mergeRadar([pair("XLK", 103), pair("XLE", 99), pair("XLF", 100),
+    pair("NVDA", 120), series("XLV", { "2026-12-07": 98 })], now);
+  const { rows } = radarRows(snapshot);
+  const result = sectorPerformance(rows, 1);
+  assert.deepEqual([result.total, result.up, result.flat, result.down], [3, 1, 1, 1]);
+  assert.equal(result.first.symbol, "XLK");
+  assert.equal(result.last.symbol, "XLE");
+  assert.equal(sectorPerformance(rows, 5).total, 0);
 });

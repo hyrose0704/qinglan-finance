@@ -54,6 +54,7 @@ function Reading({ row, peer, period }: { row: Row; peer?: Row; period: Period }
       {row.range && <> 近 20 个交易日的平均收盘值为 {price(row, row.range.mean)}，当前收盘与均值相差 {percent((row.close / row.range.mean - 1) * 100)}。</>}</p>
       {row.range && <p>若后续收盘持续高于近 20 日收盘高点 {price(row, row.range.high)}，走强的迹象会增加。若持续低于低点 {price(row, row.range.low)}，则关注下行压力。区间内可继续观察相对 {peer?.name || row.peer} 的表现。</p>}
       <div className="radar-links">
+        <a href={"#watchlist/" + row.symbol}>关注 / 录入持仓 →</a>
         <a href={history(row)} target="_blank" rel="noreferrer">{row.symbol} 历史行情 <ExternalLink size={13} /></a>
         {peer && <a href={history(peer)} target="_blank" rel="noreferrer">{peer.symbol} 对照行情 <ExternalLink size={13} /></a>}
       </div>

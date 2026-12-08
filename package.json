@@ -16,6 +16,9 @@
     "update-radar": "node --experimental-strip-types scripts/update-radar.mjs",
     "update-china-radar": "node --experimental-strip-types scripts/update-china-radar.mjs",
     "update-china-movers": "node --experimental-strip-types scripts/update-china-movers.mjs",
+    "update-catalog": "node --experimental-strip-types scripts/update-catalog.mjs",
+    "update-security-news": "node --experimental-strip-types scripts/update-security-news.mjs",
+    "update-fx": "node --experimental-strip-types scripts/update-fx.mjs",
     "update-policy": "node --experimental-strip-types scripts/update-policy.mjs",
     "update-brief": "node --experimental-strip-types scripts/update-brief.mjs",
     "local-assistant": "node --use-system-ca --use-env-proxy --experimental-strip-types local-assistant/server.mjs"

@@ -215,7 +215,7 @@ function createProfileStore(config, storage, request) {
     return run(async () => {
       const current = editBase();
       const revision = draftRevision(current, base);
-      const profile = personalProfile(input);
+      const profile = personalProfile({ ...input, positions: input.positions ?? copy?.profile.positions });
       const copiedAt = new Date().toISOString();
       const warning = remember({ profile, revision, copiedAt, pending: !!session });
       if (!session) {

@@ -24,6 +24,7 @@ Page({
     this.stopProfile = store.subscribe(state => {
       if (this.base || state.phase === "starting" || state.busy) return;
       this.base = store.editBase();
+      this.positions = state.profile.positions;
       const draft = createProfileDraft(state.profile);
       this.setData({
         ready: true, risk: state.profile.risk,
@@ -45,7 +46,7 @@ Page({
     this.setData({ saving: true, notice: "" });
     try {
       const draft = Object.fromEntries(groups.flatMap(group => group.fields).map(([id]) => [id, String(event.detail.value[id] || "")]));
-      const options = { risk: this.data.risk };
+      const options = { risk: this.data.risk, positions: this.positions };
       for (const group of this.data.groups) if (group.toggle) options[group.toggle] = group.checked;
       const store = getApp().profiles;
       if (await store.save(saveProfileDraft(draft, options), this.base)) {

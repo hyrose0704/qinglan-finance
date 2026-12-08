@@ -71,6 +71,34 @@ test("demo amounts remain explicitly marked as demonstration data in the context
   assert.match(buildSiteContext(DEMO, calculate(DEMO), EMPTY_PREFERENCES), /演示档案，不是用户的真实资金/);
 });
 
+test("sharing a larger financial summary requires an explicit choice after upgrading", () => {
+  assert.equal(readAIInputs(null).includeSiteData, false);
+  const legacy = readAIInputs({ version: 1, includeSiteData: true, notes: "保留笔记" });
+  assert.equal(legacy.includeSiteData, false);
+  assert.equal(legacy.notes, "保留笔记");
+  const saved = serializeAIInputs({ ...legacy, includeSiteData: true });
+  assert.equal(readAIInputs(JSON.parse(saved)).includeSiteData, true);
+});
+
+test("large summaries preserve aggregate gaps, prioritize holdings and omit unrelated private fields", () => {
+  const positions = Array.from({ length: 200 }, (_, i) => ({
+    symbol: "T" + i, name: "测试" + i, currency: "USD", units: i === 199 ? 20 : 0,
+    cost: null, bucket: "equity", secret: fakeKey,
+  }));
+  const profile = { ...DEMO, positions, goldPrice: 0 };
+  const balances = calculate(profile);
+  balances.extra.secret = fakeKey;
+  const summary = buildSiteContext(profile, balances, EMPTY_PREFERENCES);
+  assert.ok(summary.length <= 12000);
+  assert.ok(!summary.includes(fakeKey));
+  const data = JSON.parse(summary);
+  assert.equal(data.资金档案.自选及持仓[0].代码, "T199");
+  assert.equal(data.资金档案.自选及持仓.length + data.资金档案.因长度省略的自选条数, 200);
+  assert.equal(data.当前网页计算.缺少估值的持仓数, 2);
+  assert.equal(data.当前网页计算.按克黄金参考市值, null);
+  assert.ok(data.规划条件.待补条件.includes("自选持仓价格或汇率"));
+});
+
 test("the sharing switch omits website finances while retaining deliberate background and conversation", () => {
   const messages = createChatMessages({ question: "继续解释", notes: "我想先学费用", history: [{ role: "assistant", content: "上一轮回答" }],
     siteContext: "PRIVATE_SITE_FINANCIAL_CONTEXT", includeSiteData: false });

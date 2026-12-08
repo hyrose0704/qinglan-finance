@@ -27,6 +27,10 @@ export const LEARNING_SHOCKS = { equity: 40, gold: 20 };
 
 type Balances = ReturnType<typeof calculate>;
 
+export function learningStress(balances: Balances, equity = 0.4, gold = 0.2) {
+  return balances.equityAssets * equity + balances.goldAssets * gold + balances.extra.stable * 0.03;
+}
+
 function downToCent(value: number): number {
   return Math.floor(Math.max(0, value) * 100 + 1e-7) / 100;
 }
@@ -45,6 +49,7 @@ export function buildLearningPlan(
     profile.emergencyMonths <= 0 ? "应急金月数" : "",
     profile.goldGrams > 0 && balances.goldPrice <= 0 ? "黄金估值单价" : "",
     profile.fundUnits > 0 && balances.fundPrice <= 0 ? "基金估值净值" : "",
+    balances.extra.missingPrices ? "自选持仓价格或汇率" : "",
   ].filter(Boolean);
   const equityShock = Math.min(60, Math.max(10, Number(assumptions.equity) || 40)) / 100;
   const goldShock = Math.min(40, Math.max(10, Number(assumptions.gold) || 20)) / 100;
@@ -85,7 +90,7 @@ export function buildLearningPlan(
   const equity = downToCent(balances.longTerm * equityWeight * scale);
   const gold = downToCent(balances.longTerm * goldWeight * scale);
   const cash = Math.max(0, balances.longTerm - equity - gold);
-  const currentStress = balances.fundValue * equityShock + balances.goldValue * goldShock;
+  const currentStress = learningStress(balances, equityShock, goldShock);
   const targetStress = equity * equityShock + gold * goldShock;
   const currentCash = balances.freeCash;
 
@@ -93,8 +98,8 @@ export function buildLearningPlan(
   const remaining = Math.max(0, balances.surplus - reserveTopup);
   const needs = {
     cash: Math.max(0, cash - currentCash),
-    equity: Math.max(0, equity - balances.fundValue),
-    gold: Math.max(0, Math.min(gold - balances.goldValue, profile.goldBudget - profile.goldCost)),
+    equity: Math.max(0, equity - balances.equityAssets),
+    gold: Math.max(0, Math.min(gold - balances.goldAssets, profile.goldBudget - profile.goldCost)),
   };
   const needsTotal = needs.cash + needs.equity + needs.gold;
   const fill = !blocked && needsTotal > 0 ? Math.min(remaining / needsTotal, 1) : 0;
@@ -110,7 +115,7 @@ export function buildLearningPlan(
   return {
     missing, blocked, reasons, equityShock, goldShock, scale,
     target: { cash, equity, gold }, currentStress, targetStress,
-    current: { cash: currentCash, equity: balances.fundValue, gold: balances.goldValue },
+    current: { cash: currentCash, equity: balances.equityAssets, gold: balances.goldAssets, stable: balances.extra.stable },
     monthly: { reserve: reserveTopup, cash: monthlyCash, equity: monthlyEquity, gold: monthlyGold },
     monthsToReserve: balances.reserveGap > 0 && balances.surplus > 0
       ? Math.ceil(balances.reserveGap / balances.surplus) : null,

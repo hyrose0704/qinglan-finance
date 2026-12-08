@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { BookOpen, CheckCircle2, FlaskConical, GraduationCap } from "lucide-react";
-import { compoundScenario, qdiiScenario, recoveryReturn } from "@/lib/allocation";
+import { compoundScenario, learningStress, qdiiScenario, recoveryReturn } from "@/lib/allocation";
 import { LESSONS, TRACKS, readLearningProgress, type ResearchLesson, type Track } from "@/lib/curriculum";
 import { money, type Profile, type calculate } from "@/lib/finance";
 import { useLocalRecord } from "./useLocalRecord";
@@ -102,11 +102,11 @@ export function LearningCenter({ profile, balances, privacy, topic, selectTopic,
   const context: Record<string, string> = {
     cash: `你的月结余：收入 ¥${show(profile.income)} − 生活支出 ¥${show(profile.expense)} − 每月还款 ¥${show(profile.monthlyDebt)} = ${balances.monthlyDeficit ? "缺口" : "结余"} ¥${show(balances.monthlyDeficit || balances.surplus)}。`,
     reserve: `按 ${profile.emergencyMonths} 个月计算，应急金为 ¥${show(balances.emergency)}；再预留目标和额外还款后，当前可新增投资现金为 ¥${show(balances.freeCash)}。`,
-    risk: `假设股票类下跌40%、黄金下跌20%，已录入持仓损失约 ¥${show(balances.fundValue * 0.4 + balances.goldValue * 0.2)}；你填写的承受金额为 ¥${show(profile.maxLoss)}。`,
-    diversify: `已录入股票类基金仅019442，参考市值 ¥${show(balances.fundValue)}。网站还不能判断你在其他平台是否持有重合的产品。`,
+    risk: `假设股票类跌40%、黄金跌20%、稳健类跌3%、现金不变，已估值持仓损失约 ¥${show(learningStress(balances))}。你填写的承受金额为 ¥${show(profile.maxLoss)}。${balances.missingValuations ? "还有持仓待估值，实际覆盖不完整。" : ""}`,
+    diversify: `已估值股票类合计 ¥${show(balances.equityAssets)}，其中019442为 ¥${show(balances.fundValue)}，自选权益持仓为 ¥${show(balances.extra.equity)}。对照基金前十大持仓与直接持股，检查同一公司或行业是否占比过高。`,
     fees: "用下面的实验室保持本金、收益假设和期限相同，只改变年费。再试一次零收益或负收益情景。",
     qdii: "去持仓页核对“净值所属日”，并用下方汇率实验室验证10%与−5%的组合效果。",
-    gold: `已录入黄金参考市值为 ¥${show(balances.goldValue)}；剩余成本为 ¥${show(profile.goldCost)}。市值、成本和卖出到账金额是不同概念。`,
+    gold: `已估值黄金类合计 ¥${show(balances.goldAssets)}，包括按克黄金 ¥${show(balances.goldValue)} 和自选黄金类持仓 ¥${show(balances.extra.gold)}。档案中按克黄金的剩余成本只对应前一项。卖出到账还需核对价差与费用。`,
     review: `当前月结余为 ¥${show(balances.surplus)}。去资金规划比较它如何先补预留、再补目标缺口，不自动卖出现有持仓。`,
     "bond-risk": `档案中近期明确用款为 ¥${show(profile.nearTerm)}。若其中有一笔必须在指定日期支付，先核对资金到账日，再看产品久期与信用风险。`,
     "real-return": "从一项未来支出出发，用当前价格换算目标。若未来的学费涨幅和通胀指数不同，采用与这项支出相匹配的假设再计算。",

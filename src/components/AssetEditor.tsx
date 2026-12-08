@@ -13,6 +13,7 @@ interface Props {
 export function AssetEditor({ profile, save, close, Modal }: Props) {
   const [draft, setDraft] = useState<ProfileDraft>(() => createProfileDraft(profile));
   const [options, setOptions] = useState({ risk: profile.risk,
+    positions: profile.mode === "personal" ? profile.positions : undefined,
     useGoldQuote: profile.mode === "personal" && profile.useGoldQuote,
     useFundNav: profile.mode === "personal" && profile.useFundNav });
   const [notice, setNotice] = useState("");
@@ -40,7 +41,7 @@ export function AssetEditor({ profile, save, close, Modal }: Props) {
       </div></div>
       <div className="form-section"><h3><Coins size={18} />黄金持仓</h3><div className="form-grid">
         {field("goldGrams", "持有黄金", "克")}{field("goldCost", "黄金剩余持仓实际成本")}
-        {field("goldPrice", "平台当前卖出报价", "元/克")}{field("goldBudget", "黄金持仓成本上限")}
+        {field("goldPrice", "平台当前卖出报价", "元/克")}{field("goldBudget", "按克黄金持仓成本上限")}
       </div><label className="check-row"><input type="checkbox" checked={options.useGoldQuote}
         onChange={event => setOptions(previous => ({ ...previous, useGoldQuote: event.target.checked }))} />
         <span>使用国际金价 × 汇率估算市值<small>仅理论折算，不含境内溢价、平台点差及赎回费；行情过期时用手动价。</small></span></label></div>

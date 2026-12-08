@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EMPTY_PROFILE, DEMO } from "../lib/finance.ts";
 import { PROFILE_KEY, draftRevision, localHistory, personalProfile, profileScope, readProfileCopy, reconcileProfiles, writeProfileCopy } from "../lib/profile-storage.ts";
-import { emailConfirmationReturn, parseCloudConfig, readCloudRow } from "../lib/cloud-profile.ts";
+import { emailConfirmationReturn, parseCloudConfig, readCloudRow, saveCloudProfile } from "../lib/cloud-profile.ts";
+import { createProfileDraft, saveProfileDraft } from "../lib/profile-form.ts";
 
 const profile = { ...EMPTY_PROFILE, cash: 12345, savedAt: "2026-11-20T00:00:00.000Z" };
 const copy = { profile, revision: 3, pending: true, copiedAt: profile.savedAt };
@@ -27,6 +28,42 @@ function memory(fail = () => false) {
   const values = new Map();
   return { getItem: key => values.get(key) || null, setItem: (key, value) => { if (fail(key)) throw new Error("Storage full"); values.set(key, value); }, values };
 }
+
+test("positions survive ordinary edits, JSON export, local recovery and conflict reconciliation", () => {
+  const item = { symbol: "sh600519", name: "贵州茅台", kind: "stock", currency: "CNY", units: 1, cost: null, manualPrice: 5, bucket: "equity" };
+  const original = { ...profile, positions: [{ ...item, token: "ignored" }] };
+  const edited = saveProfileDraft({ ...createProfileDraft(original), cash: "15" }, original);
+  const restored = personalProfile(JSON.parse(JSON.stringify(edited)));
+  assert.deepEqual(restored.positions, [item]);
+  const local = { ...copy, profile: restored };
+  const storage = memory();
+  writeProfileCopy(storage, local);
+  assert.deepEqual(readProfileCopy(storage).copy.profile.positions, [item]);
+  const remote = { profile: { ...restored, positions: [] }, revision: 4, updatedAt: copy.copiedAt };
+  assert.equal(reconcileProfiles(local, remote).action, "conflict");
+  assert.equal(reconcileProfiles(local, { ...remote, profile: restored }).action, "remote");
+  for (const patch of [{ units: -1 }, { cost: Infinity }, { manualPrice: 0 }, { currency: "USD" },
+    { kind: "index" }, { symbol: "fund019442", kind: "fund" }, { symbol: "https://example.com" }]) {
+    assert.throws(() => personalProfile({ ...profile, positions: [{ ...item, ...patch }] }));
+  }
+  assert.throws(() => personalProfile({ ...profile, positions: [item, item] }));
+});
+
+test("an older Supabase installation gives the exact upgrade step when rejecting a watchlist", async () => {
+  const item = { symbol: "QQQ", name: "QQQ", kind: "etf", currency: "USD", units: 0, cost: null, manualPrice: null, bucket: "equity" };
+  const requests = [];
+  const client = { rpc: async (_, args) => {
+    requests.push(args);
+    if ("positions" in args.p_profile) return { error: { code: "QF422", message: "Invalid fields" } };
+    return { data: { profile: args.p_profile, revision: 2, updated_at: profile.savedAt } };
+  } };
+  await assert.rejects(saveCloudProfile(client, { ...profile, positions: [item] }, 1, "user"), /202612080001_positions.sql/);
+  assert.equal(requests.length, 1);
+  assert.equal((await saveCloudProfile(client, { ...profile, positions: [] }, 1, "user")).revision, 2);
+  assert.equal(requests.length, 3);
+  assert.equal(requests[2].p_expected_revision, 1);
+  assert.equal(requests[2].p_expected_user_id, "user");
+});
 
 test("an unchanged storage key migrates the old saved profile without inheriting demonstration amounts", () => {
   const storage = memory(); storage.setItem(PROFILE_KEY, JSON.stringify(profile));

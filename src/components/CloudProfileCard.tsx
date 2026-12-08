@@ -22,8 +22,17 @@ function timestamp(value: string) {
 function Compare({ profile, other, privacy }: { profile: Profile; other?: Profile; privacy: boolean }) {
   const amount = (value: number) => privacy ? "••••" : money(value, 4).replace(/\.?0+$/, "");
   const field = (p: Profile, key: NumericProfileField) => privacy ? "••••" : p.filledFields && !p.filledFields.includes(key) ? "未填写（按0）" : amount(p[key]);
+  function positions(p: Profile) {
+    if (privacy) return "••••";
+    if (!p.positions) return "旧档案未记录，保存时沿用已有自选";
+    if (!p.positions.length) return "空列表";
+    return p.positions.map(item => <div key={item.symbol}>{item.name}（{item.symbol}）{item.units > 0
+      ? ` · 数量 ${item.units} · 成本 ${item.cost ?? "待填"} ${item.currency} · 手动价 ${item.manualPrice ?? "未填"} · ${{ equity: "权益", gold: "黄金", stable: "稳健" }[item.bucket]}`
+      : " · 仅关注"}</div>);
+  }
   return <div className="profile-comparison"><table><thead><tr><th>已录入项目</th><th>{other ? "当前浏览器" : "准备保存"}</th>{other && <th>云端</th>}</tr></thead><tbody>
     {NUMERIC_PROFILE_FIELDS.map((key, i) => <tr key={key}><td>{labels[i]}</td><td>{field(profile, key)}</td>{other && <td>{field(other, key)}</td>}</tr>)}
+    <tr><td>自选与持仓</td><td>{positions(profile)}</td>{other && <td>{positions(other)}</td>}</tr>
     <tr><td>风险偏好</td><td>{RISK_MIX[profile.risk].name}</td>{other && <td>{RISK_MIX[other.risk].name}</td>}</tr>
     <tr><td>使用行情估值</td><td>{profile.useGoldQuote ? "黄金：是" : "黄金：否"} / {profile.useFundNav ? "基金：是" : "基金：否"}</td>{other && <td>{other.useGoldQuote ? "黄金：是" : "黄金：否"} / {other.useFundNav ? "基金：是" : "基金：否"}</td>}</tr>
   </tbody></table></div>;

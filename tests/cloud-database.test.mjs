@@ -6,6 +6,32 @@ import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { EMPTY_PROFILE } from "../lib/finance.ts";
 
+const install = await readFile(new URL("../supabase/install.sql", import.meta.url), "utf8");
+
+test("one-step installer creates missing tables, can run twice and isolates a saved watchlist", async () => {
+  const db = new PGlite();
+  const id = "11111111-1111-4111-8111-111111111111";
+  try {
+    await db.exec(`create schema auth; create role anon; create role authenticated;
+      create table auth.users(id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as $$ select current_setting('request.jwt.claim.sub')::uuid $$;
+      grant usage on schema auth to authenticated;
+      insert into auth.users values ('${id}');
+      set request.jwt.claim.sub = '${id}';`);
+    const ready = (await db.exec(install)).at(-1).rows[0];
+    assert.deepEqual(ready, { status: "qinglan_ready", account_isolation: true, positions_enabled: true });
+    const positions = [{ symbol: "MSFT", name: "微软", kind: "stock", currency: "USD", units: 1, cost: null, manualPrice: null, bucket: "equity" }];
+    await db.exec("set role authenticated");
+    await db.query("select public.qinglan_save_profile($1,0,$2)", [JSON.stringify({ ...EMPTY_PROFILE, positions }), id]);
+    await db.exec("reset role");
+    await db.exec(install);
+    await db.exec("set role authenticated");
+    assert.deepEqual((await db.query("select profile from public.qinglan_profiles")).rows[0].profile.positions, positions);
+    await db.exec("set request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222'");
+    assert.equal((await db.query("select * from public.qinglan_profile_versions")).rows.length, 0);
+  } finally { await db.close(); }
+});
+
 test("database enforces private accounts, optimistic versions, bounded history and durable restart", async t => {
   const directory = await mkdtemp(path.join(tmpdir(), "qinglan-database-test-"));
   let db = new PGlite(directory);
@@ -21,6 +47,8 @@ test("database enforces private accounts, optimistic versions, bounded history a
       grant usage on schema auth to anon, authenticated;
       insert into auth.users values ('${first}'), ('${second}');`);
     await db.exec(await readFile(new URL("../supabase/migrations/202611200001_asset_profiles.sql", import.meta.url), "utf8"));
+    const upgrade = await readFile(new URL("../supabase/migrations/202612080001_positions.sql", import.meta.url), "utf8");
+    await db.exec(upgrade);
     await t.test("anonymous access and direct writes are denied", async () => {
       await signIn(null);
       await assert.rejects(db.query("select * from public.qinglan_profiles"), { code: "42501" });
@@ -62,6 +90,31 @@ test("database enforces private accounts, optimistic versions, bounded history a
       const row = (await db.query("select profile,revision from public.qinglan_profiles")).rows[0];
       assert.equal(row.profile.cash, 12345); assert.equal(row.revision, 24);
       await signIn(second); assert.equal((await db.query("select profile from public.qinglan_profiles")).rows[0].profile.cash, 500);
+    });
+    await t.test("upgrade preserves existing rows and old clients keep positions unless explicitly cleared", async () => {
+      await db.exec("reset role");
+      await db.exec(install);
+      await db.exec(upgrade);
+      await signIn(first);
+      const stock = { symbol: "sz000001", name: "平安银行", kind: "stock", currency: "CNY", units: 5, cost: 55, manualPrice: null, bucket: "equity" };
+      const watch = { symbol: "BRK.B", name: "Berkshire", kind: "stock", currency: "USD", units: 0, cost: null, manualPrice: null, bucket: "equity" };
+      const positions = [stock, watch];
+      const result = await save({ ...personal, positions }, 24);
+      assert.deepEqual(result.rows[0].saved.profile.positions, positions);
+      await assert.rejects(save({ ...personal, positions: [] }, 24), { code: "QF409" });
+      const legacy = await save({ ...personal, cash: 2 }, 25);
+      assert.deepEqual(legacy.rows[0].saved.profile.positions, positions);
+      const invalid = [{ token: "bad" }, { name: "" }, { units: -1 }, { units: null }, { manualPrice: 0 },
+        { cost: "5" }, { currency: "USD" }, { kind: "index" }, { symbol: "fund019442", kind: "fund" }, { bucket: null }];
+      for (const rows of [null, [stock, stock], Array(201).fill(stock), ...invalid.map(patch => [{ ...stock, ...patch }])]) {
+        await assert.rejects(save({ ...personal, positions: rows }, 26), { code: "QF422" });
+      }
+      const cleared = await save({ ...personal, positions: [] }, 26);
+      assert.deepEqual(cleared.rows[0].saved.profile.positions, []);
+      const prior = await db.query("select profile from public.qinglan_profile_versions where revision = 26");
+      assert.deepEqual(prior.rows[0].profile.positions, positions);
+      await signIn(second);
+      assert.equal((await db.query("select * from public.qinglan_profile_versions where revision = 26")).rows.length, 0);
     });
   } finally { await db.close(); await rm(directory, { recursive: true, force: true }); }
 });

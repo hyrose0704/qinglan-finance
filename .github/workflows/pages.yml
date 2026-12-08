@@ -30,6 +30,9 @@ jobs:
       - run: npm run update-radar
       - run: npm run update-china-radar
       - run: npm run update-china-movers
+      - run: npm run update-fx
+      - run: npm run update-catalog
+      - run: npm run update-security-news
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

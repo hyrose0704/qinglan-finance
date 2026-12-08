@@ -56,6 +56,13 @@ export async function loadCloudProfile(client: SupabaseClient, userId: string): 
 
 export async function saveCloudProfile(client: SupabaseClient, profile: Profile, revision: number, userId: string): Promise<NonNullable<CloudRead>> {
   const { data, error } = await client.rpc("qinglan_save_profile", { p_profile: personalProfile(profile), p_expected_revision: revision, p_expected_user_id: userId });
+  if (error?.code === "QF422" && profile.positions !== undefined && ["Invalid fields", "Invalid profile"].includes(error.message)) {
+    // A pre-upgrade server rejects even an empty list. Retry only that case, with the same revision.
+    if (profile.positions.length === 0 && error.message === "Invalid fields") {
+      return saveCloudProfile(client, { ...profile, positions: undefined }, revision, userId);
+    }
+    throw new Error("云端尚需支持自选持仓。请管理员在 Supabase 运行 202612080001_positions.sql，然后在个人中心重新读取云端并同步当前档案。");
+  }
   if (error) throw cloudError(error);
   return readCloudRow(data);
 }

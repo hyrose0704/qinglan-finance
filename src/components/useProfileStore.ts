@@ -115,7 +115,8 @@ export function useProfileStore() {
 
   async function save(value: Profile, reviewedConflict = false, editBase?: EditBase): Promise<boolean> {
     if (saving.current) return false;
-    const p = personalProfile({ ...value, savedAt: new Date().toISOString() });
+    // Older backups omit the watchlist. Only an explicit empty list removes it.
+    const p = personalProfile({ ...value, positions: value.positions ?? saved?.positions, savedAt: new Date().toISOString() });
     const current = { ...actor.current }, client = clientRef.current;
     const revision = draftRevision(current, editBase);
     if (phase === "loading" || phase === "starting") { setMessage("正在读取账号档案，请稍后再保存。"); return false; }
@@ -139,7 +140,7 @@ export function useProfileStore() {
       const latest = await saveCloudProfile(client, p, revision, current.userId);
       if (actor.current.epoch !== current.epoch) return local.saved;
       actor.current.revision = latest.revision; remoteRef.current = latest; setRemote(latest); setPhase("ready");
-      setSaved(latest.profile); setUnsaved(false);
+      setProfile(latest.profile); setSaved(latest.profile); setUnsaved(false);
       remember({ profile: latest.profile, revision: latest.revision, pending: false, copiedAt: latest.updatedAt }, current.key);
       setMessage(`云端已保存 · 第 ${latest.revision} 版。${local.warning}`); return true;
     } catch (error) {

@@ -15,7 +15,7 @@ export function createProfileDraft(profile: Profile): ProfileDraft {
   ])) as ProfileDraft;
 }
 
-export function saveProfileDraft(draft: ProfileDraft, options: Pick<Profile, "risk" | "useGoldQuote" | "useFundNav">,
+export function saveProfileDraft(draft: ProfileDraft, options: Pick<Profile, "risk" | "useGoldQuote" | "useFundNav" | "positions">,
   savedAt = new Date().toISOString()): Profile {
   const values: Partial<Profile> = {}, filledFields: NumericProfileField[] = [];
   for (const key of NUMERIC_PROFILE_FIELDS) {

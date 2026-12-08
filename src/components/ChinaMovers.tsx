@@ -34,6 +34,7 @@ function Movement({ row }: { row: ChinaMover }) {
       <p>成交额 {amount(row.amount)}元。{row.turnover === null ? "换手率待核实。" : <>换手率 {row.turnover.toFixed(2)}%。可对照近期换手率，观察成交活跃程度能否延续。</>}
         涨跌榜只提供行情线索，具体原因需结合公告时间核实。</p>
       <div className="radar-links">
+        <a href={"#watchlist/" + row.symbol}>关注 / 录入持仓 →</a>
         <a href={chinaMoverUrl(row.symbol)} target="_blank" rel="noreferrer">新浪行情 <ExternalLink size={13} /></a>
         <a href={news} target="_blank" rel="noreferrer">查公司公告 <ExternalLink size={13} /></a>
       </div>

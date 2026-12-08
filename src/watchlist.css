@@ -1,0 +1,38 @@
+.watch-entry, .watch-heading, .watch-row, .watch-actions {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+}
+.watch-entry {
+  background:#eef5ef; border:1px solid #dce8df; border-radius:14px;
+  padding:15px 19px; margin:0 0 18px; font-size:13px; color:#586e63;
+}
+.watch-entry a, .watchlist a { color:#23614b; font-weight:600; }
+.watch-entry a { display:flex; align-items:center; gap:8px; font-size:15px; }
+.watchlist { overflow-wrap:anywhere; }
+.watchlist p, .watchlist small { color:#53675f; font-size:14px; line-height:1.7; }
+.watchlist p { margin:10px 0; }
+.watchlist small { display:block; font-size:13px; margin-top:5px; }
+.watchlist h3 { margin:23px 0 10px; font-size:17px; }
+.watch-search { display:flex; align-items:center; gap:10px; margin:20px 0 8px; padding:0 14px; color:#376f58; }
+.watch-search, .watch-fields input, .watch-fields select { background:white; border:1px solid #b5c9bf; border-radius:10px; }
+.watch-search:focus-within { outline:2px solid #39745a; }
+.watch-search input { min-width:0; flex:1; border:none; outline:none; background:none; height:50px; font-size:16px; }
+.watch-row { padding:17px 0; border-bottom:1px solid #e2e9e5; }
+.watch-row > div:first-child { flex:1 1 260px; min-width:0; }
+.watch-row strong { font-size:16px; }
+.watch-actions { justify-content:flex-start; }
+.watch-results { margin:10px 0; padding:0 18px 12px; border-radius:12px; background:#f6f9f7; }
+.watch-results > button { margin-top:12px; }
+.watch-editor { margin:20px 0; padding:22px; border:1px solid #c5dbcf; background:#f8fbf9; border-radius:14px; }
+.watch-editor h3 { margin-top:0; }
+.watch-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:18px 0; }
+.watch-fields label { font-size:14px; font-weight:600; }
+.watch-fields input, .watch-fields select {
+  display:block; width:100%; color:#183c31; margin-top:7px; padding:12px; font-size:16px; font-weight:400;
+}
+.watchlist .watch-status { color:#23614b; }
+@media(max-width:640px) {
+  .watch-fields { grid-template-columns:1fr; }
+  .watch-editor, .watch-results { padding:14px; }
+  .watch-entry { gap:7px; }
+  .watch-actions .button { min-height:42px; }
+}

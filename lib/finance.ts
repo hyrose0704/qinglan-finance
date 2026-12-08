@@ -1,8 +1,11 @@
+import type { Position } from "./positions.ts";
+
 export type Risk = "steady" | "balanced" | "growth";
 export const NUMERIC_PROFILE_FIELDS = ["cash", "income", "expense", "monthlyDebt", "priorityDebt", "nearTerm", "emergencyMonths", "maxLoss", "goldGrams", "goldCost", "goldPrice", "goldBudget", "fundUnits", "fundCost", "fundPrice"] as const;
 export type NumericProfileField = typeof NUMERIC_PROFILE_FIELDS[number];
 
 export interface Profile {
+  positions?: Position[];
   mode: "demo" | "personal";
   cash: number;
   income: number;
@@ -65,12 +68,19 @@ export function sanitizeProfile(value: Partial<Profile>): Profile {
   return p;
 }
 
-export function calculate(p: Profile, prices?: { gold?: number | null; fund?: number | null }, shocks = { equity: 30, gold: 15, stable: 3 }) {
+export interface ExtraBalances {
+  equity: number; gold: number; stable: number; pnl: number; missingPrices: number; missingCosts: number;
+}
+
+export function calculate(p: Profile, prices?: { gold?: number | null; fund?: number | null; extra?: ExtraBalances }, shocks = { equity: 30, gold: 15, stable: 3 }) {
   const goldPrice = p.useGoldQuote && prices?.gold && prices.gold > 0 ? prices.gold : p.goldPrice;
   const fundPrice = p.useFundNav && prices?.fund && prices.fund > 0 ? prices.fund : p.fundPrice;
   const goldValue = p.goldGrams * goldPrice;
   const fundValue = p.fundUnits * fundPrice;
-  const total = p.cash + goldValue + fundValue;
+  const extra = prices?.extra ?? { equity: 0, gold: 0, stable: 0, pnl: 0, missingCosts: 0,
+    missingPrices: p.positions?.filter(row => row.units > 0).length || 0 };
+  const equityAssets = fundValue + extra.equity, goldAssets = goldValue + extra.gold;
+  const total = p.cash + goldAssets + equityAssets + extra.stable;
   const monthlyEssential = p.expense + p.monthlyDebt;
   const emergency = monthlyEssential * p.emergencyMonths;
   const reserve = emergency + p.nearTerm + p.priorityDebt;
@@ -81,17 +91,18 @@ export function calculate(p: Profile, prices?: { gold?: number | null; fund?: nu
   const monthlyDeficit = Math.max(0, monthlyEssential - p.income);
   const mix = RISK_MIX[p.risk];
   const target = { stable: longTerm * mix.stable, equity: longTerm * mix.equity, gold: longTerm * mix.gold };
-  const currentStress = goldValue * shocks.gold / 100 + fundValue * shocks.equity / 100;
+  const currentStress = goldAssets * shocks.gold / 100 + equityAssets * shocks.equity / 100 + extra.stable * shocks.stable / 100;
   const targetStress = target.stable * shocks.stable / 100 + target.equity * shocks.equity / 100 + target.gold * shocks.gold / 100;
-  const goldRoom = Math.max(0, Math.min(p.goldBudget - p.goldCost, target.gold - goldValue));
+  const goldRoom = Math.max(0, Math.min(p.goldBudget - p.goldCost, target.gold - goldAssets));
   const riskRoom = shocks.gold > 0 ? Math.max(0, (p.maxLoss - currentStress) / (shocks.gold / 100)) : 0;
-  const incomplete = p.emergencyMonths <= 0 || monthlyEssential <= 0
-    || (p.goldGrams > 0 && goldPrice <= 0) || (p.fundUnits > 0 && fundPrice <= 0);
+  const missingValuations = extra.missingPrices + Number(p.goldGrams > 0 && goldPrice <= 0)
+    + Number(p.fundUnits > 0 && fundPrice <= 0);
+  const incomplete = p.emergencyMonths <= 0 || monthlyEssential <= 0 || missingValuations > 0;
   const conditionalGold = incomplete || reserveGap > 0 || monthlyDeficit > 0 ? 0 : Math.max(0, Math.min(7000, freeCash, goldRoom, riskRoom));
   return { goldPrice, fundPrice, goldValue, fundValue, total, emergency, reserve, reserveGap, freeCash, longTerm, surplus, monthlyDeficit, target, currentStress, targetStress, conditionalGold,
-    pnl: goldValue + fundValue - p.goldCost - p.fundCost,
-    goldWeight: total > 0 ? goldValue / total * 100 : 0,
-    equityWeight: total > 0 ? fundValue / total * 100 : 0,
+    extra, equityAssets, goldAssets, missingValuations, pnl: goldValue + fundValue - p.goldCost - p.fundCost + extra.pnl,
+    goldWeight: total > 0 ? goldAssets / total * 100 : 0,
+    equityWeight: total > 0 ? equityAssets / total * 100 : 0,
     emergencyCoverage: monthlyEssential > 0 ? Math.min(p.emergencyMonths, Math.max(0, p.cash - p.nearTerm - p.priorityDebt) / monthlyEssential) : p.emergencyMonths,
   };
 }

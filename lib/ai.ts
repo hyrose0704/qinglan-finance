@@ -12,6 +12,7 @@ export interface AIInputs {
   draft: string;
   messages: ChatTurn[];
   includeSiteData: boolean;
+  sharingScope?: "positions";
   model: string;
   savedAt: string;
   provider: "deepseek" | "chatgpt-local";
@@ -42,14 +43,16 @@ export function readAIInputs(value: unknown): AIInputs {
   const valid = v.version === 1 ? v : {};
   return {
     version: 1, notes: text(valid.notes, 4000), draft: text(valid.draft, 2000), messages: readChatTurns(valid.messages),
-    includeSiteData: valid.includeSiteData !== false, model: text(valid.model, 160),
+    // An earlier opt-in covered the old summary, before individual securities were included.
+    sharingScope: "positions", includeSiteData: valid.sharingScope === "positions" && valid.includeSiteData === true,
+    model: text(valid.model, 160),
     savedAt: typeof valid.savedAt === "string" && Number.isFinite(Date.parse(valid.savedAt)) ? valid.savedAt : "",
     provider: valid.provider === "chatgpt-local" ? "chatgpt-local" : "deepseek", chatgptModel: text(valid.chatgptModel, 160),
   };
 }
 
 export function serializeAIInputs(value: AIInputs): string {
-  return JSON.stringify(readAIInputs(value));
+  return JSON.stringify(readAIInputs({ ...value, sharingScope: "positions" }));
 }
 
 export function buildSiteContext(profile: Profile, balances: ReturnType<typeof calculate>, preferences: PlanningPreferences): string {
@@ -57,30 +60,48 @@ export function buildSiteContext(profile: Profile, balances: ReturnType<typeof c
   const income = { unknown: "未填写", stable: "较稳定", variable: "波动较大" }[preferences.income];
   const experience = { unknown: "未填写", learning: "正在学习", familiar: "熟悉基本规则" }[preferences.experience];
   const plan = buildLearningPlan(profile, balances, preferences);
-  return JSON.stringify({
+  const rows = [...(profile.positions || [])].sort((a, b) => Number(b.units > 0) - Number(a.units > 0))
+    .map(({ symbol, name, currency, units, cost, bucket }) =>
+      ({ 代码: symbol, 名称: name, 币种: currency, 数量: units, 原币总成本: cost, 规划分类: bucket }));
+  const context = {
     数据性质: profile.mode === "demo" ? "演示档案，不是用户的真实资金" : "用户手动录入，尚未独立核验",
-    金额单位: "人民币元；黄金数量为克，基金数量为份",
+    金额单位: "汇总金额为人民币元。黄金按克、股票按股、基金按份，自选成本按各行币种。",
     未填写但按0计算的字段: profile.filledFields ? NUMERIC_PROFILE_FIELDS.filter(key => !profile.filledFields!.includes(key)) : "旧档案未记录填写状态，请向用户核对",
     资金档案: {
       现金与存款: profile.cash, 税后月收入: profile.income, 月生活支出: profile.expense,
       月还款: profile.monthlyDebt, 额外一次性还款预留: profile.priorityDebt, 明确用款目标预留: profile.nearTerm,
       应急金月数: profile.emergencyMonths, 可接受亏损金额: profile.maxLoss,
       黄金克数: profile.goldGrams, 黄金剩余成本: profile.goldCost, 手动黄金单价: profile.goldPrice,
-      黄金成本预算上限: profile.goldBudget, 基金代码: "019442", 基金份额: profile.fundUnits,
+      按克黄金成本预算上限: profile.goldBudget, 基金代码: "019442", 基金份额: profile.fundUnits,
       基金剩余成本: profile.fundCost, 手动基金净值: profile.fundPrice,
       请求使用行情估值: profile.useGoldQuote, 请求使用公布基金净值: profile.useFundNav,
       参考配置模板: RISK_MIX[profile.risk].name,
+      自选及持仓: rows, 因长度省略的自选条数: 0,
     },
     当前网页计算: {
-      实际采用黄金估值单价: balances.goldPrice, 实际采用基金估值净值: balances.fundPrice,
-      已录入资产合计: balances.total, 黄金参考市值: balances.goldValue, 基金参考市值: balances.fundValue,
+      实际采用黄金估值单价: balances.goldPrice || null, 实际采用基金估值净值: balances.fundPrice || null,
+      已估值资产合计: balances.total, 缺少估值的持仓数: balances.missingValuations,
+      按克黄金参考市值: profile.goldGrams && !balances.goldPrice ? null : balances.goldValue,
+      万家基金参考市值: profile.fundUnits && !balances.fundPrice ? null : balances.fundValue,
+      自选持仓人民币估值及缺口: {
+        权益类: balances.extra.equity, 黄金类: balances.extra.gold, 稳健类: balances.extra.stable,
+        缺价格或汇率笔数: balances.extra.missingPrices, 缺成本笔数: balances.extra.missingCosts,
+        可估值且有成本部分的参考浮盈亏: balances.extra.missingPrices || balances.extra.missingCosts ? null : balances.extra.pnl,
+      },
       应急金目标: balances.emergency, 总预留: balances.reserve, 现金预留缺口: balances.reserveGap,
       可新增投资现金: balances.freeCash, 剩余待规划资金: balances.longTerm,
       正的月结余: balances.surplus, 月度收支缺口: balances.monthlyDeficit,
     },
     规划条件: { 用款时间: horizon, 收入稳定性: income, 产品理解程度: experience, 待补条件: plan.missing },
-    边界: "资金档案只覆盖现金、黄金与019442，尚非完整资产负债表。网页估值不是成交报价，手动值可能过期。配置模板和压力测试为学习假设，不保证收益或亏损上限。未提供实时新闻、政策预期、产品费用及完整负债资料。",
-  }, null, 2);
+    边界: "总额含全部可估值持仓，不能再加分类小计。自选数量为零表示仅关注，019442 份额以独立基金字段为准。稳健类不抵扣现金预留。缺失或省略不等于零，勿据此断言完整收益或风险。手动值可能过期，外币参考浮盈亏未计买入以来汇兑变化。没有逐笔行情、成交历史和当期晨报，不能推断昨日实际盈亏或涨跌原因。配置模板和压力测试为学习假设。",
+  };
+  // Keep the preview identical to the transmitted JSON even for long watchlists.
+  let result = JSON.stringify(context, null, 2);
+  while (result.length > 12000 && rows.length) {
+    context.资金档案.因长度省略的自选条数 += rows.splice(Math.floor(rows.length * 0.9)).length;
+    result = JSON.stringify(context, null, 2);
+  }
+  return result;
 }
 
 export function createChatMessages(options: {

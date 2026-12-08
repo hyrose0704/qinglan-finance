@@ -47,6 +47,30 @@ test("new monthly money fills an existing reserve gap before risk assets", () =>
   assert.deepEqual(plan.monthly, { reserve: 500, cash: 8500, equity: 0, gold: 0 });
 });
 
+test("tracked securities enter the correct stress buckets and stable holdings cannot cover emergency cash", () => {
+  const profile = { ...uninvested, cash: 35000 };
+  const extra = { equity: 1000, gold: 2000, stable: 10000, missingPrices: 0, missingCosts: 0, pnl: 0 };
+  const balances = calculate(profile, { extra });
+  const plan = buildLearningPlan(profile, balances, preferences);
+  assert.equal(balances.total, 48000);
+  assert.equal(balances.reserveGap, 1000);
+  assert.equal(plan.monthly.reserve, 1000);
+  assert.equal(plan.blocked, true);
+  assert.deepEqual(plan.current, { cash: 0, equity: 1000, gold: 2000, stable: 10000 });
+  assert.equal(plan.currentStress, 1100);
+});
+
+test("unpriced holdings block added risk but watch-only securities do not", () => {
+  for (const units of [0, 10]) {
+    const profile = { ...uninvested, positions: [{ units }] };
+    const balances = calculate(profile);
+    const plan = buildLearningPlan(profile, balances, preferences);
+    assert.equal(balances.missingValuations, Number(units > 0));
+    assert.equal(plan.blocked, units > 0);
+    if (units) assert.equal(plan.monthly.equity + plan.monthly.gold, 0);
+  }
+});
+
 test("a monthly deficit prevents additional risk commitments", () => {
   const profile = { ...DEMO, income: 5000 };
   const plan = buildLearningPlan(profile, calculate(profile), preferences);

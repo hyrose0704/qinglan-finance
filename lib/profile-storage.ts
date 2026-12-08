@@ -1,4 +1,5 @@
 import { NUMERIC_PROFILE_FIELDS, sanitizeProfile, type Profile } from "./finance.ts";
+import { readPositions } from "./positions.ts";
 
 // These names stay stable across deployments. Account caches never replace the guest record.
 export const PROFILE_KEY = "qinglan-profile-v1";
@@ -35,6 +36,7 @@ export function personalProfile(value: unknown): Profile {
   clean.useFundNav = raw.useFundNav === true;
   const filled = raw.filledFields;
   if (Array.isArray(filled)) clean.filledFields = NUMERIC_PROFILE_FIELDS.filter(key => filled.includes(key));
+  if (raw.positions !== undefined) clean.positions = readPositions(raw.positions);
   if (typeof raw.savedAt === "string" && Number.isFinite(Date.parse(raw.savedAt))) clean.savedAt = new Date(raw.savedAt).toISOString();
   return sanitizeProfile(clean);
 }
@@ -92,7 +94,7 @@ export function writeProfileCopy(storage: StorageLike, value: ProfileCopy, key =
 }
 
 export function sameProfile(a: Profile, b: Profile): boolean {
-  const values = (p: Profile) => [NUMERIC_PROFILE_FIELDS.map(key => p[key]), p.risk, p.useGoldQuote, p.useFundNav, p.filledFields || null];
+  const values = (p: Profile) => [NUMERIC_PROFILE_FIELDS.map(key => p[key]), p.risk, p.useGoldQuote, p.useFundNav, p.filledFields || null, p.positions || []];
   return JSON.stringify(values(a)) === JSON.stringify(values(b));
 }
 

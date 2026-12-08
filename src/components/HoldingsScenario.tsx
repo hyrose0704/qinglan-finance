@@ -35,9 +35,10 @@ export function HoldingsScenario({ profile, balances, privacy, learn, edit }: Pr
 
   return <section className="panel holdings-scenario" aria-labelledby="holdings-scenario-title">
     <div className="panel-heading">
-      <h2 id="holdings-scenario-title"><ChartNoAxesCombined size={20} />如果市场这样变，我的持仓会怎样？</h2>
+      <h2 id="holdings-scenario-title"><ChartNoAxesCombined size={20} />019442 和按克黄金会怎样变化？</h2>
       <span className="badge">{profile.mode === "demo" ? "示例持仓" : "已录入持仓"} · 假设情景</span>
     </div>
+    <p className="planner-help">这里只测算资金档案中的两项持仓，人民币现金保持不变。其他自选持仓的压力测算请看资金规划。</p>
     <div className="holding-scenario-tabs" role="group" aria-label="选择持仓情景">
       {HOLDINGS_SCENARIOS.map((item, index) => <button type="button" key={item.title}
         aria-pressed={selected === index} onClick={() => setSelected(index)}>{item.title}</button>)}
@@ -52,13 +53,13 @@ export function HoldingsScenario({ profile, balances, privacy, learn, edit }: Pr
         （1 {scenario.equity < 0 ? "−" : "+"} {Math.abs(scenario.equity)}%）×（1 {scenario.currency < 0 ? "−" : "+"} {Math.abs(scenario.currency)}%）− 1 = <b>{percent(result.fundReturn)}</b>。
         本例中汇率使回报{currencyImpact > 0 ? "提高" : "降低"}了{Number(Math.abs(currencyImpact).toFixed(2))}个百分点。</p>
       {privacy ? <p className="planner-help">金额隐私已开启，持仓测算结果已隐藏。</p>
-        : result.empty ? <div className="holding-scenario-notice"><span>尚无可测算的持仓，录入现金、基金份额或黄金克数后即可查看金额变化。</span>
+        : result.empty ? <div className="holding-scenario-notice"><span>这个情景尚无录入数据。填写019442份额或黄金克数后可以查看对应变化。</span>
           <button className="text-button" type="button" onClick={edit}>录入资产</button></div>
-        : <><table className="holding-scenario-table"><caption className="visually-hidden">假设情景下已录入持仓的人民币市值变化</caption>
+        : <><table className="holding-scenario-table"><caption className="visually-hidden">019442、按克黄金和人民币现金的假设市值变化</caption>
           <thead><tr><th scope="col">资产</th><th scope="col">人民币涨跌</th><th scope="col">市值变化</th></tr></thead>
           <tbody>{rows.map(row => <tr key={row.asset}><th scope="row">{row.asset}</th><td>{percent(row.rate)}</td>
             <td>{row.change === null ? row.missing : amount(row.change)}</td></tr>)}</tbody>
-          <tfoot><tr><th scope="row" colSpan={2}>已录入持仓合计变化</th><td>{result.totalChange === null ? "待补估值" : amount(result.totalChange)}</td></tr></tfoot>
+          <tfoot><tr><th scope="row" colSpan={2}>表内合计变化</th><td>{result.totalChange === null ? "待补估值" : amount(result.totalChange)}</td></tr></tfoot>
         </table>
           {result.totalChange === null ? <div className="holding-scenario-notice"><span>已有份额或克数的资产缺少估值，补齐单价后可看合计。</span>
             <button className="text-button" type="button" onClick={edit}>补充估值</button></div>

@@ -18,11 +18,11 @@ export function GuidedPlan({ profile, balances, privacy, edit, setRisk, learn }:
   const [shocks, setShocks] = useState(LEARNING_SHOCKS);
   const [checks, setChecks] = useState({ price: false, fees: false, time: false });
   const plan = buildLearningPlan(profile, balances, preferences.record, shocks);
-  const pending = plan.missing.length > 0 || profile.expense + profile.monthlyDebt <= 0;
+  const pending = plan.blocked;
   const show = (value: number) => privacy ? "••••" : money(value);
   const categories = [
     { key: "cash", title: "待配置现金", color: "#386f5b", detail: "先保留流动性；选择存款、现金工具或债券前另核规则与风险。" },
-    { key: "equity", title: "股票类资产", color: "#91aaa2", detail: "资产类别比较。已录入持仓仅为纳指C，不能代表充分分散。" },
+    { key: "equity", title: "股票类资产", color: "#91aaa2", detail: "包含019442和归入权益类的自选持仓。核对股票与基金的底层持仓是否重合。" },
     { key: "gold", title: "黄金", color: "#c5a46b", detail: "承担价格与价差风险；不代替应急金。" },
   ] as const;
   let status = "比较剩余资金的去向";
@@ -42,7 +42,7 @@ export function GuidedPlan({ profile, balances, privacy, edit, setRisk, learn }:
     <section className="panel planner-foundation">
       <div className="panel-heading"><h2>你的规划起点</h2><span className="badge gold">{profile.mode === "demo" ? "示例资金 · 可体验规则" : "按已录入资金测算"}</span></div>
       <div className="planner-input-summary">
-        <div><span>已录入资产</span><strong>¥{show(balances.total)}</strong></div>
+        <div><span>已估值资产</span><strong>¥{show(balances.total)}</strong></div>
         <div><span>每月必要支出与还款</span><strong>¥{show(profile.expense + profile.monthlyDebt)}</strong></div>
         <div><span>可接受亏损金额</span><strong>¥{show(profile.maxLoss)}</strong></div>
         <button className="button secondary" onClick={edit}><SlidersHorizontal size={16} />核对资金档案</button>
@@ -83,9 +83,11 @@ export function GuidedPlan({ profile, balances, privacy, edit, setRisk, learn }:
         <article><CheckCircle2 size={23} /><div><h3>近期用款与额外还款</h3><strong>¥{show(profile.nearTerm + profile.priorityDebt)}</strong>
           <p>明确用款 ¥{show(profile.nearTerm)}，额外还款预留 ¥{show(profile.priorityDebt)}。和应急金分别记录。</p></div></article>
         <article><SlidersHorizontal size={23} /><div><h3>剩余待规划资金</h3><strong>¥{show(balances.longTerm)}</strong>
-          <p>包含现有黄金、基金和剩余现金。其中当前可新增投资现金为 ¥{show(balances.freeCash)}。</p></div></article>
+          <p>已估值持仓计入总额。仅现金扣除预留后可新增投资 ¥{show(balances.freeCash)}。</p></div></article>
       </div>
-      <p className="planner-equation">max(0，已录入总资产 ¥{show(balances.total)} − 预留 ¥{show(balances.reserve)}) = ¥{show(balances.longTerm)}</p>
+      <p className="planner-equation">max(0，已估值总资产 ¥{show(balances.total)} − 预留 ¥{show(balances.reserve)}) = ¥{show(balances.longTerm)}</p>
+      {balances.missingValuations > 0 && <p className="warning-box">部分持仓缺少价格、净值或汇率。合计和压力测算仅覆盖已估值部分。</p>}
+      {plan.current.stable > 0 && <p className="planner-notice">已估值稳健类持仓 ¥{show(plan.current.stable)} 单独计入资产，不能直接抵扣应急金或用款预留。请核对到期日、赎回时间和净值风险。</p>}
       <div className="planner-decision" role="status"><strong>{status}</strong>
         {plan.missing.length > 0 && <p>还缺：{plan.missing.join("、")}。资料补齐前仅保留已录入资金测算，不生成候选配置。</p>}
         {profile.expense + profile.monthlyDebt <= 0 && <p>必要支出为0，无法可靠估算应急金。请先核对是否漏填。</p>}
@@ -99,7 +101,7 @@ export function GuidedPlan({ profile, balances, privacy, edit, setRisk, learn }:
     <div className="two-column">
       <section className="panel">
         <div className="panel-heading"><h2>剩余资金如何分配</h2><span className="badge">学习用候选金额</span></div>
-        {pending ? <p className="planner-notice">先补齐上方规划条件并核对必要支出，再展示各类候选金额。现有持仓保持原样供你核对。</p> : <><div className="guided-mix" role="img" aria-label="待规划资金候选分布">
+        {pending ? <p className="planner-notice">请先按上方提示核对条件、收支和现金预留。满足条件后可比较各类候选金额。</p> : <><div className="guided-mix" role="img" aria-label="待规划资金候选分布">
           {categories.map(item => <i key={item.key} style={{ background: item.color, width: `${balances.longTerm ? plan.target[item.key] / balances.longTerm * 100 : 0}%` }} />)}
         </div>
         <div className="candidate-list">{categories.map(item => <article key={item.key}>
@@ -108,7 +110,7 @@ export function GuidedPlan({ profile, balances, privacy, edit, setRisk, learn }:
           <small>当前扣除预留后 ¥{show(plan.current[item.key])} · 相比候选
             {plan.current[item.key] > plan.target[item.key] ? "多 " : "少 "}¥{show(Math.abs(plan.current[item.key] - plan.target[item.key]))}</small>
         </article>)}</div></>}
-        <p className="planner-help">差额用于发现偏离，不是买卖指令。预留缺口存在时，现有持仓可能同时承担用款压力；把候选显示为现金不会自动卖出持仓。</p>
+        <p className="planner-help">候选配置假设把全部剩余资金重新分为现金、股票类和黄金。现有稳健类单独列示。系统不会自动卖出或把它计为可用现金。</p>
       </section>
       <section className="panel">
         <div className="panel-heading"><h2>为什么这样分</h2><button className="text-button" onClick={() => learn("diversify")}>学习分散投资</button></div>
@@ -116,7 +118,7 @@ export function GuidedPlan({ profile, balances, privacy, edit, setRisk, learn }:
         <details className="method-details"><summary>查看模型规则与局限</summary>
           <p>规则由本站为学习比较设置：3年内风险资产为0；3—5年股票类最多25%、黄金最多10%；收入波动大时同样收紧；仍在学习时股票类最多20%、黄金最多10%。多个条件同时成立时取较低值。</p>
           <p>再按你填写的亏损金额和下方假设跌幅同比缩小风险资产。剩余金额留在现金候选栏。比例不是监管标准，也未用历史收益优化。</p>
-          <p>现金栏在本情景按0%变化计算；货币基金、债券和其他现金替代品并非都没有损失风险，选定产品后需另做压力测算。未计税费、通胀、汇率对冲、完整负债与产品持仓重合度。</p>
+          <p>现金按0%变化计算，现有稳健类假设下跌3%。若候选现金改用货币基金或债券，需按实际产品重新测算。未计税费、通胀、汇率对冲、完整负债与产品持仓重合度。</p>
           <a href="https://www.investor.gov/introduction-investing/getting-started/asset-allocation" target="_blank" rel="noreferrer">阅读配置原则：期限、风险与分散</a>
         </details>
       </section>
@@ -132,12 +134,14 @@ export function GuidedPlan({ profile, balances, privacy, edit, setRisk, learn }:
           <input aria-label="规划假设黄金跌幅" type="range" min="10" max="40" step="5" value={shocks.gold}
             onChange={e => setShocks({ ...shocks, gold: Number(e.target.value) })} /></label>
         <div className="planner-stress">
-          <div><span>现有持仓情景损失</span><strong>−¥{show(plan.currentStress)}</strong></div>
+          <div><span>已估值持仓情景损失</span><strong>−¥{show(plan.currentStress)}</strong></div>
           <div><span>候选配置情景损失</span><strong>{pending ? "待评估" : `−¥${show(plan.targetStress)}`}</strong></div>
         </div>
         <p className={plan.currentStress > profile.maxLoss ? "warning-box" : "planner-notice"}>
-          {plan.currentStress > profile.maxLoss ? "现有持仓在此情景超过你填写的亏损承受金额，新增资金先保留现金，再检查集中度和实际用款。" : "现有持仓在此情景未超出你填写的金额；实际损失仍可能更大。"}</p>
-        <p className="planner-help">调整跌幅会重新计算候选比例。压力情景不表示发生概率，也不构成最大亏损保证。</p>
+          {plan.currentStress > profile.maxLoss ? "已估值持仓在此情景超过你填写的亏损承受金额，新增资金先保留现金，再检查集中度和实际用款。"
+            : balances.missingValuations ? "仍有持仓待估值，暂无法判断整体风险是否在承受范围内。"
+            : "现有持仓在此情景未超出你填写的金额，实际损失仍可能更大。"}</p>
+        <p className="planner-help">现有稳健类假设下跌3%，现金保持不变。候选情景假设股票类与黄金以外的金额全部持有现金。实际损失可能超过测算。</p>
       </section>
       <section className="panel">
         <div className="panel-heading"><h2>下个月的新钱怎么安排</h2><span className="badge">按当前目标缺口</span></div>
@@ -148,7 +152,7 @@ export function GuidedPlan({ profile, balances, privacy, edit, setRisk, learn }:
           <div><dt>股票类候选新增</dt><dd>¥{show(plan.monthly.equity)}</dd></div>
           <div><dt>黄金候选新增</dt><dd>¥{show(plan.monthly.gold)}</dd></div>
         </dl>
-        <p className="planner-help">先补预留，再按候选目标的正缺口分配；新增风险受现有持仓的情景余量约束，黄金另受持仓成本预算限制。未分配资金保留现金。补齐后重新核对实际数据再算。</p>
+        <p className="planner-help">先补现金预留，再按候选目标缺口分配。新增风险受现有持仓的情景余量约束。所有黄金类持仓都占用黄金目标额度，按克录入的黄金另受成本预算限制。未分配资金保留现金。</p>
         <button className="button secondary full" onClick={() => learn("review")}>学习执行与复盘</button>
       </section>
     </div>

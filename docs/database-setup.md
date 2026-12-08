@@ -5,7 +5,7 @@ GitHub Pages 只发布网页，不运行数据库。资产存放在独立的 Sup
 ## 部署一次，之后无需随网页重建
 
 1. 在自己的 Supabase 组织中选择免费项目，确认管理台显示的方案和费用。项目健康就绪后再运行迁移。既有项目先检查表与迁移记录，避免重复执行。
-2. 用迁移工具应用 `supabase/migrations/202611200001_asset_profiles.sql`。保存后不要修改已应用的迁移；后续变更追加新文件。它只创建本应用的两张表、读取策略和保存函数，不插入个人档案或演示资产。
+2. 在目标项目的 SQL 编辑器完整运行 [安装脚本](../supabase/install.sql)。空库会创建两张表，原版库会保留档案并升级保存函数。返回 `qinglan_ready` 且两个检查项均为 true 后再测试登录同步。如果使用迁移工具，则按文件名顺序应用 `supabase/migrations/` 中尚未运行的文件。单独运行第二份迁移遇到 42P01 时，先核对项目编号，再使用完整安装脚本。不要删除已有表。
 3. 将项目的 HTTPS URL 与 **publishable Key** 写入 `public/data/cloud-config.json` 的 `url`、`publishableKey`。这是公开客户端配置，不是数据库管理密码。也可在网站“个人中心 → 管理员”先配置当前浏览器。严禁填写 `sb_secret_`、`service_role` 或数据库连接密码。
 4. 保留邮箱验证。在 Supabase 的 Authentication → URL Configuration 中，将 Site URL 设为当前公开站点的完整地址 `https://hyrose0704.github.io/qinglan-finance/`，并将该地址列入允许的 Redirect URLs。注册会请求回到此地址。确认邮件默认在注册浏览器使用 PKCE 完成登录，在其他设备打开邮件后，可用邮箱密码登录。Supabase 内置发信服务通常仅允许发送给项目团队邮箱。向其他人开放自助注册前，请配置自己的 SMTP 并验证投递。少量账号也可由管理员在 Authentication → Users 中创建已确认的账号，向本人单独交付凭据。
 5. 构建、测试后同步 GitHub，等待 Pages 部署成功。首次使用者在“个人中心”注册并确认邮箱，然后登录资金档案。网站不会代建普通用户密码。

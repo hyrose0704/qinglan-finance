@@ -4,6 +4,8 @@ import { BRIEF_SOURCES, morningWindow, readBriefArchive, signedChange, type Brie
 import { interpretMorningEdition } from "@/lib/brief-interpretation";
 import { money, type Profile } from "@/lib/finance";
 import { BriefHoldingsImpact } from "./BriefHoldingsImpact";
+import { PortfolioBrief } from "./PortfolioBrief";
+import type { Portfolio } from "./usePortfolio";
 import { readPublicSnapshot } from "@/lib/public-snapshot";
 import { benchmarks, chinaUniverse } from "@/lib/china-radar";
 import { radarRows, sectorPerformance, type Radar } from "@/lib/market-radar";
@@ -62,6 +64,7 @@ function ChinaRecap({ snapshot, date }: { snapshot: Radar | null; date: string }
 }
 
 interface Props {
+  portfolio: Portfolio;
   china: Radar | null;
   profile: Profile;
   privacy: boolean;
@@ -70,7 +73,7 @@ interface Props {
   expandedByDefault?: boolean;
 }
 
-export function MorningBrief({ china, profile, privacy, loadingProfile, editProfile, expandedByDefault = false }: Props) {
+export function MorningBrief({ portfolio, china, profile, privacy, loadingProfile, editProfile, expandedByDefault = false }: Props) {
   const [archive, setArchive] = useState<BriefArchive | null>(null), [date, setDate] = useState("");
   const [expanded, setExpanded] = useState(expandedByDefault), [loading, setLoading] = useState(false), [error, setError] = useState("");
   const inFlight = useRef(false);
@@ -106,6 +109,7 @@ export function MorningBrief({ china, profile, privacy, loadingProfile, editProf
         {["domestic", "nasdaq", "fund"].map(id => <MarketMove key={id} move={edition.movements.find(row => row.id === id)} reviewDate={edition.reviewDate} />)}
       </div>
       <BriefHoldingsImpact profile={profile} edition={edition} privacy={privacy} loadingProfile={loadingProfile} editProfile={editProfile} />
+      <PortfolioBrief key={edition.date} portfolio={portfolio} profile={profile} edition={edition} privacy={privacy} loadingProfile={loadingProfile} />
       <ChinaRecap snapshot={china} date={edition.reviewDate} />
       <h3 className="brief-analysis-title">可能的原因与接下来的关注点</h3>
       <div className="brief-readings">{interpretMorningEdition(edition).map(item => <article key={item.asset}>

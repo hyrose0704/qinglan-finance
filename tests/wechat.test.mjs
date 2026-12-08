@@ -80,6 +80,8 @@ test("WeChat sync isolates guest and account drafts and requires review of the c
   const profile = grams => ({ ...EMPTY_PROFILE, goldGrams: grams, filledFields: ["goldGrams"] });
   const row = (grams, revision) => ({ profile: profile(grams), revision, updated_at: "2026-11-20T01:00:00Z" });
   let remote = row(20, 1);
+  const positions = [{ symbol: "QQQ", name: "QQQ", kind: "etf", currency: "USD", units: 3, cost: 100, manualPrice: null, bucket: "equity" }];
+  remote.profile.positions = positions;
   let offline = false;
   const writes = [];
   const password = "test-only-private-input";
@@ -122,6 +124,7 @@ test("WeChat sync isolates guest and account drafts and requires review of the c
   await restarted.restore();
   assert.equal(restarted.snapshot().phase, "conflict");
   assert.equal(restarted.snapshot().profile.goldGrams, 15);
+  assert.deepEqual(restarted.snapshot().profile.positions, positions);
   assert.equal(restarted.snapshot().remoteRevision, 2);
   remote = row(35, 3);
   await restarted.refresh();
@@ -130,6 +133,8 @@ test("WeChat sync isolates guest and account drafts and requires review of the c
   assert.ok(await restarted.keepLocal(3));
   assert.equal(remote.revision, 4);
   assert.equal(remote.profile.goldGrams, 15);
+  assert.deepEqual(remote.profile.positions, positions);
   assert.ok(await restarted.signOut());
   assert.equal(restarted.snapshot().profile.goldGrams, 7);
+  assert.equal(restarted.snapshot().profile.positions, undefined);
 });

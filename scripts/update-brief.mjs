@@ -1,5 +1,6 @@
+import { NDX_URL } from "../lib/ndx.ts";
 import { readFileSync, writeFileSync } from "node:fs";
-import { BRIEF_SOURCES, morningWindow, parseMorningFeed, buildMorningEdition, readBriefArchive, mergeBriefArchives, supplementPastNavs } from "../lib/morning-brief.ts";
+import { BRIEF_SOURCES, morningWindow, parseMorningFeed, buildMorningEdition, readBriefArchive, mergeBriefArchives, supplementPastNavs, reconcileBriefNdx } from "../lib/morning-brief.ts";
 import { readDomesticGold, parseSgeDaily, shiftDay, SGE_DAILY_URL } from "../lib/domestic-gold.ts";
 import { FUND_DISCLOSURE_URL, FUND_HISTORY_URL, EASTMONEY_FUND_URL, parseWanjiaHistory, parseEastmoneyNavHistory } from "../lib/brief-prices.ts";
 import { parseKline } from "../lib/market.ts";
@@ -37,6 +38,9 @@ async function disclosedNavs() {
   } catch { /* Keep a previously verified close or show missing data. */ }
   return { rows, provider: rows.length ? "eastmoney" : "wanjia" };
 }
+let market = null;
+try { market = JSON.parse(readFileSync("public/market.json", "utf8")); } catch {}
+const ndx = market?.ndxSource === NDX_URL && Array.isArray(market.histories?.nasdaq) ? market.histories.nasdaq : [];
 const navRequest = refreshIssue || incompleteHistory ? disclosedNavs() : Promise.resolve({ rows: [], provider: "wanjia" });
 if (refreshIssue) {
   const history = id => `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${id}&klt=101&fqt=0&lmt=15&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55`;
@@ -52,13 +56,11 @@ if (refreshIssue) {
     return { id: source.id, status: fetched ? "fetched" : "unavailable", checkedAt: fetched ? new Date(now).toISOString() : null,
       count: news.filter(item => item.sourceId === source.id).length };
   });
-  let market = null;
-  try { market = JSON.parse(readFileSync("public/market.json", "utf8")); } catch {}
   const domesticHistory = [...parseSgeDaily(value(6) || "", now), ...parseSgeDaily(value(5) || "", now)];
   const navs = await navRequest;
   const edition = buildMorningEdition({ now, observedAt: Date.now(), domestic: readDomesticGold(market?.domesticGold, now),
     domesticHistory, fundHistory: navs.rows, fundProvider: navs.provider, spot: parseKline(value(3)), goldFallback: market?.histories?.gold || [],
-    dxy: parseKline(value(4)), nasdaq: market?.histories?.nasdaq || [], news, sources, previous: old });
+    dxy: parseKline(value(4)), nasdaq: ndx, news, sources, previous: old });
   const score = row => row.movements.filter(m => m.value !== null && m.change !== null).length * 10 + row.news.length;
   const marketChanges = item => JSON.stringify(item.movements.map(({ id, name, value, change, previousDate, previousValue, latestAvailable, comparisonNote }) =>
     [id, name, value, change, previousDate, previousValue, latestAvailable, comparisonNote]));
@@ -69,7 +71,7 @@ if (refreshIssue) {
 const navs = await navRequest;
 const checkedAt = Date.now();
 const supplemented = supplementPastNavs(archive, navs.rows, checkedAt, navs.provider);
-const checked = readBriefArchive(supplemented, checkedAt);
+const checked = readBriefArchive(reconcileBriefNdx(supplemented, ndx, checkedAt), checkedAt);
 if (!checked?.editions.length || checked.editions.length !== archive.editions.length) throw Error("Morning brief validation failed; no report was written.");
 writeFileSync("public/brief.json", JSON.stringify(checked));
 console.log(`Morning brief: ${checked.editions[0].date}; ${checked.editions[0].news.length} cited headlines; original news cutoff preserved.`);

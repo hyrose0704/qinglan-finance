@@ -60,7 +60,8 @@ function snapshotCards(market) {
     cards.push({
       id: row.id, label: row.name, value: number(row.value, row.id === "fx" ? 4 : 2), unit: row.unit,
       change: Number.isFinite(row.change) ? signedChange(row.change) : "", tone: color(row.change),
-      date: beijingTime(row.asOf) || "采集 " + beijingTime(market.fetchedAt), source: row.source, url: row.sourceUrl,
+      date: row.id === "nasdaq" ? "美股收盘 " + market.histories.nasdaq.at(-1).date : beijingTime(row.asOf) || "采集 " + beijingTime(market.fetchedAt),
+      source: row.source, url: row.sourceUrl,
     });
   }
   if (market.fund?.nav > 0 && typeof market.fund.date === "string") {

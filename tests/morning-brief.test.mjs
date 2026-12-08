@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseSgeDaily, parseSgeDelayed, collectDomesticGold, domesticGoldChange, readDomesticGold } from "../lib/domestic-gold.ts";
-import { morningWindow, parseMorningFeed, buildMorningEdition, readBriefArchive, mergeBriefArchives, supplementPastNavs, signedChange } from "../lib/morning-brief.ts";
+import { morningWindow, parseMorningFeed, buildMorningEdition, readBriefArchive, mergeBriefArchives, reconcileNasdaq, supplementPastNavs, signedChange } from "../lib/morning-brief.ts";
 import { parseWanjiaHistory, parseEastmoneyNavHistory, fundMovement, goldComparison, EASTMONEY_FUND_URL } from "../lib/brief-prices.ts";
 
 const now = Date.parse("2026-11-20T01:05:00Z");
@@ -105,6 +105,58 @@ test("archives deduplicate calendar dates and retain only the latest seven editi
 });
 test("a change rounded to zero is not assigned a positive or negative market direction", () => {
   assert.equal(signedChange(-0.001), "0.00%"); assert.equal(signedChange(0), "0.00%"); assert.equal(signedChange(1), "+1.00%");
+});
+
+test("migrating legacy Nasdaq closes corrects all issues and their narratives without changing the news window", () => {
+  const issued = Date.parse("2026-12-08T01:05:00Z"), checked = issued + 3600000;
+  const reports = [0, 1, 3].map(days => edition(issued - days * 86400000));
+  for (const report of reports) {
+    Object.assign(report.movements[2], { source: "东方财富 · 日线", url: "https://quote.eastmoney.com/gb/zsNDX.html" });
+  }
+  const legacy = { version: 1, editions: reports };
+  const pending = readBriefArchive(legacy, checked);
+  assert.equal(pending.editions[0].movements[2].value, null);
+  assert.doesNotMatch(pending.editions[0].overview, /纳斯达克100指数/);
+  const rows = [
+    { date: "2026-12-03", value: 27610.99 }, { date: "2026-12-04", value: 26895.39 },
+    { date: "2026-12-07", value: 26454.18 }, { date: "2026-12-08", value: 99999 },
+  ];
+  const fetchedAt = new Date(checked - 60000).toISOString();
+  const repaired = reconcileNasdaq(pending, rows, checked, fetchedAt);
+  const [monday, sunday, friday] = repaired.editions;
+  const move = monday.movements[2];
+  assert.equal(move.url, "https://fred.stlouisfed.org/series/NASDAQ100");
+  assert.equal(move.value, 26454.18);
+  assert.equal(move.previousDate, "2026-12-04");
+  assert.equal(move.previousValue, 26895.39);
+  assert.equal(move.collectedAt, fetchedAt);
+  assert.equal(signedChange(move.change), "−1.64%");
+  assert.match(monday.overview, /纳斯达克100指数−1\.64%/);
+  assert.match(monday.analysis[2].text, /−1\.64%/);
+  assert.equal(monday.gaps.some(gap => gap.includes("纳斯达克")), false);
+  assert.equal(monday.generatedAt, reports[0].generatedAt);
+  assert.equal(monday.cutoff, reports[0].cutoff);
+  assert.deepEqual(monday.news, reports[0].news);
+  assert.equal(sunday.movements[2].value, null);
+  assert.equal(friday.movements[2].value, move.previousValue);
+  assert.deepEqual(readBriefArchive(repaired, checked), repaired);
+  assert.deepEqual(reconcileNasdaq(repaired, rows, checked + 60000), repaired);
+  assert.deepEqual(reconcileNasdaq(repaired, [], checked + 60000), repaired);
+  const revised = rows.map(row => row.date === "2026-12-04" ? { ...row, value: row.value + 1 } : row);
+  const correction = reconcileNasdaq(repaired, revised, checked + 60000);
+  assert.equal(correction.editions[0].movements[2].previousValue, revised[1].value);
+  assert.deepEqual(reconcileNasdaq(correction, rows, checked + 120000, fetchedAt), correction);
+});
+
+test("a newer cached issue cannot overwrite a verified Nasdaq close or substitute another FRED series", () => {
+  const report = edition(), stale = structuredClone(report);
+  stale.updatedAt = new Date(now + 60000).toISOString();
+  stale.movements[2].url = "https://emwap.eastmoney.com/quote/stock/100.NDX100.html";
+  const legacy = readBriefArchive({ version: 1, editions: [stale] }, now + 60000);
+  const merged = mergeBriefArchives([{ version: 1, editions: [report] }, legacy]);
+  assert.deepEqual(merged.editions[0].movements[2], report.movements[2]);
+  stale.movements[2].url = "https://fred.stlouisfed.org/series/NASDAQCOM";
+  assert.equal(readBriefArchive({ version: 1, editions: [stale] }, now + 60000).editions.length, 0);
 });
 
 const nav = (date, value, change, extra = {}) => ({

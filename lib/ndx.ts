@@ -1,8 +1,8 @@
 import type { Point } from "./market.ts";
+import { shiftDay } from "./domestic-gold.ts";
 
 // Eastmoney uses NDX for the Composite, not the exchange's NDX shorthand.
 export const NDX_SECID = "100.NDX100";
-export const NDX_SOURCE = "东方财富 · 纳斯达克100日收盘";
 export const NDX_URL = "https://emwap.eastmoney.com/quote/stock/100.NDX100.html";
 
 function validDay(date: string): boolean {
@@ -10,19 +10,24 @@ function validDay(date: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === date;
 }
 
-export function parseNdxKline(payload: unknown, now: number): Point[] {
-  const data = (payload as { data?: { code?: unknown; market?: unknown; klines?: unknown[] } })?.data;
-  if (data?.code !== "NDX100" || data.market !== 100 || !Array.isArray(data.klines)) return [];
+export function closedUsDay(now: number, bufferMinutes = 0): string {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(now).map(p => [p.type, p.value]));
   const nyDay = `${parts.year}-${parts.month}-${parts.day}`;
-  const closed = Number(parts.hour) * 60 + Number(parts.minute) >= 17 * 60 + 15;
+  const closed = Number(parts.hour) * 60 + Number(parts.minute) >= 16 * 60 + bufferMinutes;
+  return closed ? nyDay : shiftDay(nyDay, -1);
+}
+
+export function parseNdxKline(payload: unknown, now: number): Point[] {
+  const data = (payload as { data?: { code?: unknown; market?: unknown; klines?: unknown[] } })?.data;
+  if (data?.code !== "NDX100" || data.market !== 100 || !Array.isArray(data.klines)) return [];
+  const through = closedUsDay(now, 75);
   return mergeNdxHistory(data.klines.flatMap(row => {
     if (typeof row !== "string") return [];
     const [date, , price] = row.split(",");
-    if (!validDay(date) || date > nyDay || date === nyDay && !closed
+    if (!validDay(date) || date > through
       || !/^\d+(?:\.\d+)?$/.test(price)) return [];
     return [{ date, value: Number(price) }];
   }));

@@ -1,5 +1,6 @@
 import { parseKline, normalizeIndexQuote, type Market, type Quote } from "./market";
 import { readDomesticGold } from "./domestic-gold.ts";
+import { readPublicSnapshot } from "./public-snapshot";
 
 const QUOTES = "https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&secids=122.XAU,100.UDI&fields=f2,f3,f12,f14,f124";
 async function json(url: string) {
@@ -21,7 +22,7 @@ function parseQuotes(data: { data?: { diff?: { f2: number; f3: number; f12: stri
 export async function loadMarket(): Promise<Market> {
   const historyUrl = (id: string) => `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${id}&klt=101&fqt=0&lmt=120&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55`;
   const results = await Promise.allSettled([
-    json(`${import.meta.env.BASE_URL}market.json?t=${Math.floor(Date.now() / 60000)}`),
+    readPublicSnapshot("market.json"),
     json(QUOTES), json(historyUrl("101.GC00Y")),
   ]);
   const value = (i: number) => results[i].status === "fulfilled" ? (results[i] as PromiseFulfilledResult<unknown>).value : null;
@@ -31,16 +32,16 @@ export async function loadMarket(): Promise<Market> {
   const gold = parseKline(value(2)), nasdaq = fallback?.histories.nasdaq || [];
   if (!quotes.length) {
     if (!fallback?.quotes?.length) throw new Error("No market data available");
-    return { ...fallback, domesticGold: readDomesticGold(fallback.domesticGold, Date.now()) || undefined, mode: "snapshot", snapshotAt: fallback.snapshotAt || fallback.fetchedAt, errors: ["浏览器未能连接在线报价，已显示标明时间的备用数据"] };
+    return { ...fallback, domesticGold: readDomesticGold(fallback.domesticGold, Date.now()) || undefined, mode: "snapshot", snapshotAt: fallback.snapshotAt || fallback.fetchedAt, errors: [...fallback.errors, "浏览器未能连接在线报价，已显示标明时间的备用数据"] };
   }
   const fx = fallback?.quotes?.find(q => q.id === "fx");
   const output: Market = {
     mode: "partial", fetchedAt: new Date().toISOString(),
     quotes: [...quotes, ...(fx ? [{ ...fx, source: "新浪财经 · 定时采集" }] : [])],
     histories: { gold: gold.length ? gold : fallback?.histories?.gold || [], nasdaq },
-    ndxSource: fallback?.ndxSource,
+    nasdaqSource: fallback?.nasdaqSource, nasdaqFetchedAt: fallback?.nasdaqFetchedAt,
     fund: fallback?.fund || null,
-    errors: [],
+    errors: [...(fallback?.errors || [])],
     domesticGold: readDomesticGold(fallback?.domesticGold, Date.now()) || undefined,
   };
   if (fx && output.fund && gold.length && nasdaq.length && quotes.length === 2) output.mode = "online";

@@ -7,6 +7,7 @@ export { briefHoldingsImpact } from "../lib/brief-holdings.ts";
 export { interpretMorningEdition } from "../lib/brief-interpretation.ts";
 export { morningWindow, mergeBriefArchives, readBriefArchive, signedChange, BRIEF_SOURCES } from "../lib/morning-brief.ts";
 export { readDomesticGold } from "../lib/domestic-gold.ts";
+export { normalizeIndexQuote } from "../lib/market.ts";
 export { createProfileDraft, saveProfileDraft, PROFILE_EXAMPLES } from "../lib/profile-form.ts";
 export { readCloudRow } from "../lib/cloud-profile.ts";
 export { PROFILE_KEY, profileScope, readProfileCopy, writeProfileCopy, reconcileProfiles, personalProfile, draftRevision } from "../lib/profile-storage.ts";

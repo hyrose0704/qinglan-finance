@@ -4,6 +4,7 @@ import { BRIEF_SOURCES, morningWindow, readBriefArchive, signedChange, type Brie
 import { interpretMorningEdition } from "@/lib/brief-interpretation";
 import { money, type Profile } from "@/lib/finance";
 import { BriefHoldingsImpact } from "./BriefHoldingsImpact";
+import { readPublicSnapshot } from "@/lib/public-snapshot";
 import "../morning.css";
 
 function clock(value: string) {
@@ -52,9 +53,7 @@ export function MorningBrief({ profile, privacy, loadingProfile, editProfile, ex
     inFlight.current = true;
     setLoading(true);
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}brief.json?t=${Math.floor(Date.now() / 60000)}`, { credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(7000) });
-      if (!response.ok) throw Error();
-      const next = readBriefArchive(await response.json(), Date.now());
+      const next = readBriefArchive(await readPublicSnapshot("brief.json"), Date.now());
       if (!next?.editions.length) throw Error();
       setArchive(next); setError("");
       setDate(selected => next.editions.some(row => row.date === selected) ? selected : "");

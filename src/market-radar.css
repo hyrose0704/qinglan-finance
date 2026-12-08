@@ -1,0 +1,37 @@
+.market-radar { margin-bottom: 22px; scroll-margin-top: 80px; }
+.market-radar h2 { font-size: 20px; line-height: 1.6; }
+.radar-meta, .radar-reading small, .market-radar details { color: #597264; font-size: 13px; line-height: 1.8; }
+.radar-meta { margin-top: 5px; }
+.radar-breadth { margin: 15px 0; line-height: 1.8; font-size: 15px; }
+.radar-controls, .radar-controls label, .radar-links, .radar-links a { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.radar-controls { margin: 14px 0 12px; justify-content: space-between; }
+.radar-controls .segmented button, .radar-controls label { color: #526b5b; font-size: 14px; }
+.radar-controls .segmented button { min-height: 37px; }
+.radar-controls select { font: inherit; color: var(--ink); background: white; border: 1px solid #cbd9cf; border-radius: 6px; padding: 8px 6px; }
+.radar-line { display: grid; grid-template-columns: minmax(120px,1.6fr) repeat(5,minmax(66px,1fr)) 16px; gap: 12px; align-items: center; width: 100%; text-align: right; padding: 13px 8px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.radar-line > span:first-child { text-align: left; }
+.radar-line small { display: block; color: #5e7665; font-size: 12px; margin-top: 5px; }
+.radar-line span svg { width: 100%; max-width: 106px; height: 30px; }
+.radar-line[aria-expanded=true], button.radar-line:hover { background: #f1f6f2; }
+.radar-line.radar-head { color: #597264; font-size: 13px; }
+.radar-selected { font-weight: 650; }
+.radar-mobile-period { display: none; }
+.market-radar article { border-top: 1px solid var(--line); }
+.radar-reading { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding: 16px; background: #f7faf7; }
+.radar-reading h3 { font-size: 15px; }
+.radar-reading p, .market-radar details p { color: #425d4f; font-size: 14px; line-height: 1.85; margin-top: 8px; }
+.radar-links { margin: 10px 0 6px; gap: 14px; }
+.radar-links a { font-size: 13px; color: var(--green); text-decoration: underline; text-underline-offset: 3px; gap: 4px; }
+.radar-more { margin: 13px 0 5px; min-height: 34px; }
+.market-radar details { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 8px; }
+.market-radar summary { cursor: pointer; }
+@media (max-width: 970px) {
+  .radar-line { grid-template-columns: repeat(3,minmax(0,1fr)) 16px; gap: 10px 4px; padding: 14px 5px; font-size: 13px; }
+  .radar-line.radar-head { display: none; }
+  .radar-line > span:first-child { grid-column: 1 / 3; font-size: 15px; }
+  .radar-line > span:nth-child(3) { display: none; }
+  .radar-line > span:nth-child(n+4) { text-align: left; }
+  .radar-line > svg { grid-column: 4; grid-row: 1; }
+  .radar-mobile-period { display: block; color: #597264; font-size: 11px; margin-bottom: 2px; }
+  .radar-reading { grid-template-columns: 1fr; gap: 14px; padding: 15px 12px; }
+}

@@ -1,8 +1,9 @@
-const { mergeBriefArchives, readBriefArchive } = require("./shared.js");
+const { mergeBriefArchives, readBriefArchive, normalizeIndexQuote } = require("./shared.js");
 
 function checkedMarket(value) {
   if (!value || !Array.isArray(value.quotes) || !Number.isFinite(Date.parse(value.fetchedAt))) return null;
-  return value;
+  if (!Array.isArray(value.histories?.nasdaq)) return null;
+  return normalizeIndexQuote(value);
 }
 
 function moreRecent(older, other) {

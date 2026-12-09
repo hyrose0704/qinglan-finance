@@ -1,17 +1,20 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { searchKnowledge } from "@/lib/knowledge-search";
+import type { Reading } from "@/lib/research-readings";
+import { matchingReadings, ReadingLinks } from "./ResearchLibrary";
 
 const QUESTIONS = ["聪明的投资者", "黄金溢价", "纳指跟踪误差", "提前还贷", "卡尼曼", "股东盈余"];
 
-export function KnowledgeSearch({ learn }: { learn: (topic: string) => void }) {
+export function KnowledgeSearch({ learn, updates }: { learn: (topic: string) => void; updates: Reading[] }) {
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const [limit,setLimit] = useState(4);
   const results = useMemo(() => searchKnowledge(query, Infinity), [query]);
+  const related = matchingReadings(updates, query).slice(0, 4);
   function search(value: string) { setInput(value); setQuery(value.trim()); setLimit(4); }
   return <section className="panel knowledge-search">
-    <div className="panel-heading"><h2><Search size={20} />搜索课程与案例</h2></div>
+    <div className="panel-heading"><h2><Search size={20} />搜索课程、案例和研究</h2></div>
     <form className="knowledge-search-form" onSubmit={e => { e.preventDefault(); search(input); }}>
       <label className="visually-hidden" htmlFor="knowledge-query">搜索金融知识</label>
       <input id="knowledge-query" type="search" value={input} maxLength={160}
@@ -20,7 +23,8 @@ export function KnowledgeSearch({ learn }: { learn: (topic: string) => void }) {
     </form>
     <div className="question-suggestions">{QUESTIONS.map(question => <button key={question} onClick={() => search(question)}>{question}</button>)}</div>
     {query && <div className="knowledge-results" aria-live="polite">
-      <p>{results.length ? `相关课程 · ${results.length} 条` : "未找到匹配内容。试试“现金流”“毛利率”或“集中度”。"}</p>
+      <ReadingLinks items={related} learn={learn}/>
+      <p>{results.length ? `相关课程 · ${results.length} 条` : related.length ? "暂无匹配课程。" : "未找到匹配内容。试试“现金流”“毛利率”或“集中度”。"}</p>
       {results.slice(0,limit).map(result => <article key={result.lessonId}><h3>{result.heading}</h3><p>{result.text}</p>
         <div><button className="text-button" onClick={() => learn(result.lessonId)}>学习：{result.lessonTitle}</button>
           <a href={result.source.url} target="_blank" rel="noreferrer">课程来源 ↗</a>

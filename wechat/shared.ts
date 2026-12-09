@@ -4,6 +4,14 @@ export { EQUITY_CASE, compareEquityScenarios } from "../lib/equity-scenarios.ts"
 export { LESSONS, TRACKS, levelOf, readLearningProgress } from "../lib/curriculum.ts";
 export { searchKnowledge } from "../lib/knowledge-search.ts";
 export { briefHoldingsImpact } from "../lib/brief-holdings.ts";
+export { briefInsights } from "../lib/brief-insights.ts";
+export { readReadings } from "../lib/research-readings.ts";
+export { matchBriefReadings } from "../lib/brief-reading.ts";
+export { readFx } from "../lib/fx-history.ts";
+export { readCatalog } from "../lib/security-catalog.ts";
+export { readRadar } from "../lib/market-radar.ts";
+export { readChinaRadar } from "../lib/china-radar.ts";
+export { trackedSecurities, withFallback } from "../lib/portfolio.ts";
 export { interpretMorningEdition } from "../lib/brief-interpretation.ts";
 export { morningWindow, mergeBriefArchives, readBriefArchive, signedChange, BRIEF_SOURCES } from "../lib/morning-brief.ts";
 export { readDomesticGold } from "../lib/domestic-gold.ts";

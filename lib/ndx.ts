@@ -11,6 +11,11 @@ function validDay(date: string): boolean {
 }
 
 export function closedUsDay(now: number, bufferMinutes = 0): string {
+  // Some mini program runtimes lack time zone formatting. Use the later
+  // standard-time close (21:00 UTC) so a summer session can only appear late.
+  if (typeof Intl === "undefined" || !Intl.DateTimeFormat?.prototype.formatToParts) {
+    return new Date(now - (21 * 60 + bufferMinutes) * 60000).toISOString().slice(0, 10);
+  }
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", hourCycle: "h23",

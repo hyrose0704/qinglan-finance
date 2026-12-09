@@ -4,8 +4,7 @@ import { ECB_URL, type FxHistory } from "@/lib/fx-history";
 import { signedChange, type MorningEdition } from "@/lib/morning-brief";
 import { ticker, trendText } from "@/lib/portfolio";
 import { portfolioBrief } from "@/lib/portfolio-brief";
-import { readSecurityNews, securityInsights, type SecurityNews } from "@/lib/security-news";
-import { useMarketSnapshot } from "./useMarketSnapshot";
+import { securityInsights, type SecurityNews } from "@/lib/security-news";
 import type { Portfolio } from "./usePortfolio";
 import "../portfolio-brief.css";
 
@@ -98,11 +97,12 @@ function Entry({ row, edition, news, fx, privacy, first }: {
   </details>;
 }
 
-export function PortfolioBrief({ portfolio, profile, edition, privacy, loadingProfile }: {
+export function PortfolioBrief({ portfolio, profile, edition, privacy, loadingProfile, news }: {
   portfolio: Portfolio; profile: Profile; edition: MorningEdition; privacy: boolean; loadingProfile: boolean;
+  news: { snapshot: SecurityNews | null; error: boolean };
 }) {
   const enabled = !loadingProfile && !!profile.positions?.length;
-  const { snapshot, error } = useMarketSnapshot("security-news.json", readSecurityNews, enabled);
+  const { snapshot, error } = news;
   const { items, directory, fx } = portfolio;
   const report = useMemo(() => enabled ? portfolioBrief(profile, edition, items, directory, fx) : null, [enabled, profile, edition, items, directory, fx]);
   if (loadingProfile) return null;

@@ -1,0 +1,38 @@
+.research-library, .related-publications, .publication {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #304d3a;
+  line-height: 1.8;
+}
+.research-library > p, .research-library details, .publication p {
+  color: #496153;
+  font-size: 15px;
+  margin: 8px 0;
+}
+.research-library summary { cursor: pointer; }
+.publication-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 12px;
+}
+.publication-filters input, .publication-filters select {
+  font: inherit;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #b8cbbc;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+}
+.publication-filters input { flex: 1; }
+.publication-filters select { width: auto; }
+.related-publications { margin: 18px 0; }
+.publication { padding: 16px 0; border-top: 1px solid #dce6dd; }
+.publication small { display: block; color: #536c5b; font-size: 13px; }
+.publication > a { display: block; color: #215a40; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.publication .text-button { white-space: normal; text-align: left; line-height: 1.7; }
+@media (max-width: 600px) {
+  .publication-filters { flex-direction: column; align-items: stretch; }
+  .learning-center .guide-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+}

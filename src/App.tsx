@@ -117,7 +117,7 @@ export default function Home() {
     const result = await store.save(p, false, base); if (result) setEditBase(null); return result;
   }
 
-  const briefProps = { portfolio, china: domestic.snapshot, profile, privacy, loadingProfile: store.phase === "starting" || store.phase === "loading", editProfile: () => setEditing(true) };
+  const briefProps = { portfolio, market, china: domestic.snapshot, profile, privacy, loadingProfile: store.phase === "starting" || store.phase === "loading", editProfile: () => setEditing(true) };
   function setRisk(risk: Risk) { store.setRisk(risk); }
   function selectLesson(topic: string) {
     setLesson(topic);

@@ -1,6 +1,9 @@
 const {
   briefHoldingsImpact, calculate, interpretMorningEdition, readDomesticGold, quoteFresh, signedChange, BRIEF_SOURCES,
+  briefInsights, EMPTY_PROFILE, LESSONS, matchBriefReadings,
 } = require("./shared.js");
+const { positionPrices } = require("./market-store.js");
+const titles = new Map(LESSONS.map(lesson => [lesson.id, lesson.title]));
 
 function number(value, places = 2) {
   if (!Number.isFinite(value)) return "待补";
@@ -74,7 +77,27 @@ function snapshotCards(market) {
   return cards;
 }
 
-function editionView(edition, profile, privacy) {
+function readingView(item) {
+  return { ...item, stamp: beijingTime(item.publishedAt).slice(0, 10), lessonTitle: titles.get(item.lessonId) || "" };
+}
+
+function insightRows(edition, profile, privacy, info) {
+  const visible = privacy ? EMPTY_PROFILE : profile;
+  const positions = visible.positions || [];
+  const prices = positions.length ? positionPrices(info, positions) : { items: new Map(), directory: new Map() };
+  const insights = briefInsights(visible, edition, prices.items, prices.directory, info.fx || null)
+    .filter(item => !privacy || !item.private);
+  const readings = matchBriefReadings(info.readings || null, edition, insights);
+  return insights.map((item, index) => {
+    const related = readings.get(item);
+    return {
+      ...item, id: "insight-" + index, lessonTitle: titles.get(item.lessonId) || "",
+      reading: related ? readingView(related) : null,
+    };
+  });
+}
+
+function editionView(edition, profile, privacy, info = {}) {
   const impact = privacy ? null : briefHoldingsImpact(profile, edition);
   let analysis;
   try { analysis = interpretMorningEdition(edition); } catch {
@@ -103,6 +126,9 @@ function editionView(edition, profile, privacy) {
     date: edition.date, reviewDate: edition.reviewDate, cutoff: beijingTime(edition.cutoff), generatedAt: beijingTime(edition.generatedAt),
     updatedAt: edition.updatedAt ? beijingTime(edition.updatedAt) : "", gapCount: edition.gaps.length,
     primary: ["domestic", "nasdaq", "fund"].map(quote), context: ["gold", "dxy"].map(quote),
+    insights: insightRows(edition, profile, privacy, info),
+    pricesNote: !privacy && profile.positions?.length
+      ? info.pricesLoading ? "正在核对自选行情…" : info.pricesWarning || "" : "",
     gaps: edition.gaps, analysis, news: edition.news.map(item => ({
       ...item, stamp: beijingTime(item.publishedAt), issuer: BRIEF_SOURCES.find(source => source.id === item.sourceId)?.name || "",
     })),
@@ -120,4 +146,4 @@ function editionView(edition, profile, privacy) {
   };
 }
 
-module.exports = { number, quantity, cny, signedMoney, beijingTime, balancesFor, snapshotCards, editionView };
+module.exports = { number, quantity, cny, signedMoney, beijingTime, balancesFor, snapshotCards, editionView, readingView };

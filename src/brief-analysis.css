@@ -1,0 +1,43 @@
+.brief-analysis {
+  margin: 24px 0;
+  color: #294e39;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.brief-analysis h3 { font-size: 19px; margin-bottom: 12px; }
+.analysis-markets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 14px;
+  align-items: start;
+}
+.analysis-card {
+  border: 1px solid #d8e3da;
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+}
+.brief-analysis > .analysis-card:first-of-type { background: #f5f9f3; }
+.analysis-card summary { cursor: pointer; }
+.analysis-card summary strong { font-size: 16px; }
+.analysis-card summary span { display: block; margin-top: 5px; font-variant-numeric: tabular-nums; }
+.analysis-card p, .later-quotes p { margin: 10px 0; font-size: 15px; color: #425e4c; }
+.analysis-card .analysis-watch { border-left: 3px solid #749b7b; padding-left: 12px; }
+.analysis-method, .analysis-background { border-top: 1px solid #dce6dd; margin-top: 14px; padding-top: 12px; font-size: 14px; }
+.analysis-background .publication { padding: 6px 0; border: 0; }
+.brief-analysis a { color: #215c40; text-decoration: underline; text-underline-offset: 3px; }
+.brief-analysis footer { display: flex; flex-wrap: wrap; gap: 4px 15px; font-size: 14px; color: #506858; }
+.later-quotes { margin-top: 16px; padding: 16px; background: #f7f9f7; border-radius: 8px; }
+.later-quotes > div {
+  display: grid;
+  gap: 4px 16px;
+  grid-template-columns: 1fr 1fr 1fr;
+  border-top: 1px solid #dce6dd;
+  padding: 10px 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+@media(max-width: 820px) {
+  .analysis-markets, .later-quotes > div { grid-template-columns: minmax(0,1fr); gap: 0; }
+  .analysis-card { padding: 14px; }
+}

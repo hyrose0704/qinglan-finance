@@ -1,15 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Newspaper, RefreshCw, Clock3 } from "lucide-react";
 import { BRIEF_SOURCES, morningWindow, readBriefArchive, signedChange, type BriefArchive, type BriefMovement } from "@/lib/morning-brief";
-import { interpretMorningEdition } from "@/lib/brief-interpretation";
+import type { Market } from "@/lib/market";
 import { money, type Profile } from "@/lib/finance";
 import { BriefHoldingsImpact } from "./BriefHoldingsImpact";
 import { PortfolioBrief } from "./PortfolioBrief";
+import { readSecurityNews } from "@/lib/security-news";
+import { useMarketSnapshot } from "./useMarketSnapshot";
 import type { Portfolio } from "./usePortfolio";
 import { readPublicSnapshot } from "@/lib/public-snapshot";
 import { benchmarks, chinaUniverse } from "@/lib/china-radar";
 import { radarRows, sectorPerformance, type Radar } from "@/lib/market-radar";
 import "../morning.css";
+
+const BriefAnalysis = lazy(() => import("./BriefAnalysis"));
 
 function clock(value: string) {
   return new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(value));
@@ -66,6 +70,7 @@ function ChinaRecap({ snapshot, date }: { snapshot: Radar | null; date: string }
 interface Props {
   portfolio: Portfolio;
   china: Radar | null;
+  market: Market | null;
   profile: Profile;
   privacy: boolean;
   loadingProfile: boolean;
@@ -73,10 +78,11 @@ interface Props {
   expandedByDefault?: boolean;
 }
 
-export function MorningBrief({ portfolio, china, profile, privacy, loadingProfile, editProfile, expandedByDefault = false }: Props) {
+export function MorningBrief({ portfolio, china, market, profile, privacy, loadingProfile, editProfile, expandedByDefault = false }: Props) {
   const [archive, setArchive] = useState<BriefArchive | null>(null), [date, setDate] = useState("");
   const [expanded, setExpanded] = useState(expandedByDefault), [loading, setLoading] = useState(false), [error, setError] = useState("");
   const inFlight = useRef(false);
+  const news = useMarketSnapshot("security-news.json", readSecurityNews, !loadingProfile && !!profile.positions?.length);
   const edition = archive?.editions.find(row => row.date === date) || archive?.editions[0];
   async function refresh() {
     if (inFlight.current) return;
@@ -109,7 +115,11 @@ export function MorningBrief({ portfolio, china, profile, privacy, loadingProfil
         {["domestic", "nasdaq", "fund"].map(id => <MarketMove key={id} move={edition.movements.find(row => row.id === id)} reviewDate={edition.reviewDate} />)}
       </div>
       <BriefHoldingsImpact profile={profile} edition={edition} privacy={privacy} loadingProfile={loadingProfile} editProfile={editProfile} />
-      <PortfolioBrief key={edition.date} portfolio={portfolio} profile={profile} edition={edition} privacy={privacy} loadingProfile={loadingProfile} />
+      <Suspense fallback={<p className="morning-help">正在计算持仓与市场变化…</p>}>
+        <BriefAnalysis key={edition.date} edition={edition} portfolio={portfolio} market={market} securityNews={news.snapshot}
+          profile={loadingProfile || privacy ? null : profile} latest={edition.date === archive?.editions[0]?.date}/>
+      </Suspense>
+      <PortfolioBrief key={edition.date} portfolio={portfolio} profile={profile} edition={edition} privacy={privacy} loadingProfile={loadingProfile} news={news} />
       <ChinaRecap snapshot={china} date={edition.reviewDate} />
       <div className="brief-source-links" aria-label="结合晨报学一课">
         <strong>结合晨报学一课</strong>
@@ -118,18 +128,6 @@ export function MorningBrief({ portfolio, china, profile, privacy, loadingProfil
         <a href="#learn/policy-surprise">读懂政策预期差</a>
         <a href="#learn/paths">更多学习路线 →</a>
       </div>
-      <h3 className="brief-analysis-title">可能的原因与接下来的关注点</h3>
-      <div className="brief-readings">{interpretMorningEdition(edition).map(item => <article key={item.asset}>
-        <h4>{item.title}</h4>
-        <p>{item.possibleReason}</p>
-        <div className="brief-watch"><strong>接下来关注</strong><p>{item.watch}</p></div>
-        <details><summary>核对证据与其他解释</summary><p>{item.observation}</p><p>{item.counterEvidence}</p>
-          <div className="brief-source-links">{item.sources.map(source => <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.title} ↗</a>)}</div>
-        </details>
-        <div className="brief-source-links">{item.asset === "gold"
-          ? <a href="#learn/gold">学一课：如何理解黄金在组合中的作用</a>
-          : <a href="#learn/qdii">学一课：为什么我的基金和纳指涨跌不同</a>}</div>
-      </article>)}</div>
       <div className="brief-source-bar">
         <span>本期初刊 {clock(edition.generatedAt)}（北京）{edition.updatedAt && edition.updatedAt !== edition.generatedAt && ` · 更新 ${clock(edition.updatedAt)}`}</span>
         <button type="button" className="button secondary" aria-expanded={expanded} aria-controls="morning-details" onClick={() => setExpanded(!expanded)}>{expanded ? "收起新闻与数据来源" : "展开新闻与数据来源"}</button>

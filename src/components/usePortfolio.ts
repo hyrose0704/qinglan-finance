@@ -11,7 +11,7 @@ export function usePortfolio(profile: Profile, china: Radar | null, searching: b
   const needed = searching || !!profile.positions?.length;
   const catalog = useMarketSnapshot("catalog.json", readCatalog, needed, 1800000);
   const us = useMarketSnapshot("radar.json", readRadar, needed);
-  const fx = useMarketSnapshot("fx-history.json", readFx, needed);
+  const fx = useMarketSnapshot("fx-history.json", readFx);
   const fixed = useMemo(() => trackedSecurities(china, us.snapshot), [china, us.snapshot]);
   const [history, setHistory] = useState(new Map<string, CatalogItem>());
   const directory = useMemo(() => {

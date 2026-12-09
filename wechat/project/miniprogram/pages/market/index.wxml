@@ -54,6 +54,29 @@
       <button wx:if="{{!saved}}" class="link" bindtap="openAccount">登录青览账号，读取已有档案 ↗</button>
     </view>
 
+    <view wx:if="{{issue.insights.length}}" class="section-title outside">用投资知识拆解本期行情</view>
+    <view wx:if="{{issue.pricesNote}}" class="notice">{{issue.pricesNote}}</view>
+    <view wx:for="{{issue.insights}}" wx:key="id" class="card">
+      <view class="section-title">{{item.title}}</view>
+      <text class="body-copy">{{item.observation}}</text>
+      <text class="detail">{{item.reason}}</text>
+      <view class="watch">
+        <view class="label">接下来核对</view>
+        <text class="detail">{{item.watch}}</text>
+      </view>
+      <button wx:if="{{item.lessonTitle}}" class="link" data-id="{{item.lessonId}}" bindtap="openLesson">{{item.lessonTitle}} ›</button>
+      <block wx:if="{{item.reading}}">
+        <text class="small block">相关研究 · {{item.reading.source}} · {{item.reading.stamp}}</text>
+        <button class="source" data-url="{{item.reading.url}}" bindtap="copySource">{{item.reading.title}} ↗</button>
+        <text class="detail">{{item.reading.guide}}</text>
+        <button wx:if="{{item.reading.lessonTitle && item.reading.lessonId !== item.lessonId}}" class="link" data-id="{{item.reading.lessonId}}" bindtap="openLesson">{{item.reading.lessonTitle}} ›</button>
+      </block>
+      <button wx:if="{{item.sources.length}}" class="link" data-id="{{item.id}}" bindtap="toggleEvidence">{{openEvidence === item.id ? '收起来源' : '核对数据来源'}}</button>
+      <view wx:if="{{openEvidence === item.id}}">
+        <button wx:for="{{item.sources}}" wx:for-item="ref" wx:key="url" class="source" data-url="{{ref.url}}" bindtap="copySource">{{ref.title}} ↗</button>
+      </view>
+    </view>
+
     <view class="section-title outside">原因与接下来的关注点</view>
     <view wx:for="{{issue.analysis}}" wx:key="asset" class="card">
       <view class="section-title">{{item.title}}</view>

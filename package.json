@@ -20,6 +20,8 @@
     "update-security-news": "node --experimental-strip-types scripts/update-security-news.mjs",
     "update-fx": "node --experimental-strip-types scripts/update-fx.mjs",
     "update-policy": "node --experimental-strip-types scripts/update-policy.mjs",
+    "update-readings": "node --experimental-strip-types scripts/update-readings.mjs",
+    "preupdate-brief": "npm run update-readings",
     "update-brief": "node --experimental-strip-types scripts/update-brief.mjs",
     "local-assistant": "node --use-system-ca --use-env-proxy --experimental-strip-types local-assistant/server.mjs"
   },

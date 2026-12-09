@@ -32,6 +32,22 @@ function sampleArchive() {
   return { version: 1, editions: [edition] };
 }
 
+function sampleReadings() {
+  const checkedAt = "2026-11-20T03:00:00.000Z";
+  const article = {
+    title: "Gold price study", url: "https://www.bis.org/publ/gold.htm", source: "国际清算银行",
+    publishedAt: "2026-11-18T00:00:00.000Z", firstSeenAt: "2026-11-19T00:00:00.000Z",
+    lessonId: "gold-premium", guide: "对照国内外金价与汇率。",
+  };
+  return {
+    version: 1, checkedAt, sources: [{ source: article.source, status: "ok", lastSuccessAt: checkedAt }],
+    items: [article, {
+      ...article, title: "Later publication", url: "https://www.bis.org/publ/later.htm",
+      publishedAt: "2026-11-19T23:00:00.000Z", firstSeenAt: checkedAt,
+    }],
+  };
+}
+
 test("WeChat builds every tab, shares lessons and validates market sources without browser URL or Intl globals", () => {
   const manifest = include("app.json");
   for (const { pagePath } of manifest.tabBar.list) assert.ok(manifest.pages.includes(pagePath));
@@ -49,6 +65,15 @@ test("WeChat builds every tab, shares lessons and validates market sources witho
   assert.equal(shared.readBriefArchive(archive, cutoff).editions.length, 0);
   assert.ok(shared.LESSONS.length >= 21);
   assert.equal(shared.searchKnowledge("QDII 汇率")[0].lessonId, "qdii");
+  const beforeClose = Date.parse("2026-11-20T21:59:00Z");
+  const catalog = { checkedAt: new Date(beforeClose).toISOString(), rows: [
+    ["AAPL", "Apple", "stock", [["2026-11-19", 100], ["2026-11-20", 110, "2026-11-19"]]],
+  ] };
+  assert.equal(shared.readCatalog(catalog, beforeClose)[0].closes["2026-11-20"], undefined);
+  assert.equal(shared.readCatalog(catalog, beforeClose + 60000)[0].closes["2026-11-20"], 110);
+  const readings = shared.readReadings(sampleReadings(), beforeClose);
+  const cards = shared.briefInsights(shared.EMPTY_PROFILE, archive.editions[0], new Map(), new Map(), null);
+  assert.equal(shared.matchBriefReadings(readings, archive.editions[0], cards).size, 1);
 });
 
 test("WeChat learning finds authors and books, explains retries and keeps earlier progress", () => {
@@ -64,11 +89,16 @@ test("WeChat learning finds authors and books, explains retries and keeps earlie
   };
   const platform = { exports: {} };
   runInNewContext(readFileSync(join(runtime, "utils/platform.js"), "utf8"), { module: platform, wx });
+  const market = {
+    snapshot: () => ({ readings: sampleReadings() }),
+    subscribe(listener) { listener(); return () => {}; },
+    refresh() {},
+  };
   function loadPage(name) {
     let page;
     runInNewContext(readFileSync(join(runtime, "pages", name, "index.js"), "utf8"), {
-      wx, Page: value => { page = value; },
-      require: file => file.endsWith("/shared.js") ? shared : platform.exports,
+      wx, getApp: () => ({ market }), Page: value => { page = value; },
+      require: file => file.endsWith("/platform.js") ? platform.exports : include(file.replace("../../", "")),
     });
     page.setData = values => Object.assign(page.data, values);
     return page;
@@ -78,6 +108,12 @@ test("WeChat learning finds authors and books, explains retries and keeps earlie
   learn.onShow();
   assert.equal(learn.data.tracks.length, 8);
   assert.equal(learn.data.completed, 1);
+  learn.search({ detail: { value: "GOLD study" } });
+  assert.equal(learn.data.readings.length, 1);
+  const reading = learn.data.readings[0];
+  assert.match(reading.lessonTitle, /国内每克金价/);
+  learn.copySource(tap({ url: reading.url }));
+  assert.equal(copied, sampleReadings().items[0].url);
   for (const term of ["博格", "A Random Walk Down Wall Street", "跟踪误差"]) {
     learn.search({ detail: { value: term } });
     const expected = term === "跟踪误差" ? "tracking-difference" : "active-arithmetic";
@@ -129,6 +165,51 @@ test("native brief and editor format matched gold, pending NAV, privacy and expl
   const zero = saveProfileDraft({ ...empty, goldGrams: "10", fundUnits: "0" }, EMPTY_PROFILE);
   assert.equal(editionView(edition, zero, false).impact.subtotal, false);
   assert.equal(createProfileDraft(zero).fundUnits, "0");
+});
+
+test("WeChat uses dated public quotes locally, respects the reading cutoff and hides private analysis", async () => {
+  const { createMarketStore } = include("utils/market-store.js");
+  const { editionView } = include("utils/view.js");
+  const { EMPTY_PROFILE } = include("utils/shared.js");
+  const archive = sampleArchive();
+  const { checkedAt } = sampleReadings();
+  const files = {
+    brief: archive, readings: sampleReadings(),
+    "fx-history": { checkedAt, rates: { "2026-11-18": 7, "2026-11-19": 6.9 } },
+    catalog: { checkedAt, rows: [
+      ["AAPL", "Apple", "stock", [["2026-11-18", 100], ["2026-11-19", 110, "2026-11-18"]]],
+    ] },
+  };
+  const saved = new Map();
+  const requests = [];
+  const request = async url => {
+    requests.push(url);
+    return files[url.split("/").at(-1).split(".")[0]];
+  };
+  const create = () => createMarketStore({ marketBase: "https://example.com/", brief: archive }, request,
+    key => saved.get(key), (key, value) => saved.set(key, value));
+  const market = create();
+  await Promise.all([market.refresh(), market.refreshPrices()]);
+  const profile = { ...EMPTY_PROFILE, positions: [
+    { symbol: "AAPL", name: "私人标的", currency: "USD", kind: "stock", units: 10 },
+  ] };
+  const edition = archive.editions[0];
+  const view = editionView(edition, profile, false, market.snapshot());
+  const position = view.insights.find(item => item.title.includes("私人标的"));
+  assert.match(position.observation, /590\.00/);
+  assert.ok(position.lessonTitle);
+  const gold = view.insights.find(item => item.lessonId === "gold-premium");
+  assert.equal(gold.reading.title, "Gold price study");
+  assert.doesNotMatch(JSON.stringify(view), /Later publication/);
+  const masked = editionView(edition, profile, true, market.snapshot());
+  assert.ok(masked.insights.length && masked.insights.every(item => !item.private));
+  assert.doesNotMatch(JSON.stringify(masked), /私人标的|590\.00|AAPL/);
+  assert.doesNotMatch(JSON.stringify([requests, [...saved.values()]]), /私人标的|AAPL/);
+  assert.equal(create().snapshot().readings.items.length, 2);
+  files.readings = null;
+  await market.refresh(true);
+  assert.equal(market.snapshot().readings.items.length, 2);
+  assert.ok(market.snapshot().readingsWarning);
 });
 
 test("WeChat sync isolates guest and account drafts and requires review of the current cloud revision", async () => {

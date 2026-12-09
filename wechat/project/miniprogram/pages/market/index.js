@@ -8,14 +8,18 @@ Page({
   onShow() {
     const app = getApp();
     this.stopMarket = app.market.subscribe(() => this.draw());
-    this.stopProfile = app.profiles.subscribe(() => this.draw());
-    this.timer = setInterval(() => void app.market.refresh(), 300000);
+    this.stopProfile = app.profiles.subscribe(() => {
+      this.draw();
+      void this.refreshPositions(false);
+    });
+    this.timer = setInterval(() => void this.refreshData(false), 300000);
     void app.market.refresh();
   },
   onHide() {
     this.stopMarket?.();
     this.stopProfile?.();
     clearInterval(this.timer);
+    this.setData({ issue: null, openEvidence: "" });
   },
   onUnload() { this.onHide(); },
   draw() {
@@ -28,9 +32,9 @@ Page({
     if (this.selected && found < 0) this.selected = "";
     const edition = editions[dateIndex];
     const privacy = app.privacy;
-    const loadingProfile = account.phase === "starting" || account.busy && !account.hasProfile;
+    const loadingProfile = account.phase === "starting" || account.busy;
     this.setData({
-      issue: edition ? editionView(edition, account.profile, privacy || loadingProfile) : null,
+      issue: edition ? editionView(edition, account.profile, privacy || loadingProfile, info) : null,
       archiveNote: edition && edition.date < morningWindow(Date.now()).date
         ? (dateIndex > 0 ? "历史晨报 · 按当前持仓回算" : "本期尚未同步，当前显示最近一期") : "",
       dates: editions.map(item => item.date), dateIndex,
@@ -44,7 +48,17 @@ Page({
     this.setData({ openEvidence: "" });
     this.draw();
   },
-  async refresh() { await getApp().market.refresh(true); },
+  refreshPositions(force) {
+    const app = getApp();
+    const account = app.profiles.snapshot();
+    if (!app.privacy && !account.busy && account.phase !== "starting" && account.profile.positions?.length) {
+      return app.market.refreshPrices(force);
+    }
+  },
+  refreshData(force) {
+    return Promise.all([getApp().market.refresh(force), this.refreshPositions(force)]);
+  },
+  refresh() { return this.refreshData(true); },
   async onPullDownRefresh() {
     try { await this.refresh(); } finally { wx.stopPullDownRefresh(); }
   },

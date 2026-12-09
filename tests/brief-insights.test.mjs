@@ -1,0 +1,89 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { briefInsights } from "../lib/brief-insights.ts";
+import { LESSONS } from "../lib/curriculum.ts";
+import { EMPTY_PROFILE } from "../lib/finance.ts";
+
+const prior = "2026-12-04", day = "2026-12-07";
+const fx = { rates: { [prior]: 7, [day]: 6.95, "2026-12-08": 9 } };
+function move(id, unit, previousValue, value) {
+  return { id, name: id, unit, date: day, previousDate: prior, previousValue, value, url: "https://example.org/" + id };
+}
+const edition = {
+  reviewDate: day, movements: [
+    move("domestic", "元/克", 710, 706),
+    move("gold", "美元/盎司", 100 * 31.1034768, 101 * 31.1034768),
+    move("nasdaq", "点", 100, 110),
+    move("fund", "元/份", 2, 2.16),
+  ],
+};
+const profile = {
+  ...EMPTY_PROFILE, goldGrams: 20, fundUnits: 1000, maxLoss: 800,
+  filledFields: ["goldGrams", "fundUnits", "maxLoss"],
+  positions: [
+    { symbol: "fund019442", units: 0, name: "已单列基金" },
+    { symbol: "NVDA", units: 0, name: "仅关注" },
+  ],
+};
+const empty = new Map();
+const publicCards = cards => cards.filter(card => !card.private);
+
+test("gold and fund currency bridges reconcile to dated changes, with private amounts isolated", () => {
+  const cards = briefInsights(profile, edition, empty, empty, fx);
+  const market = briefInsights(EMPTY_PROFILE, edition, empty, empty, fx);
+  assert.deepEqual(publicCards(cards), market);
+  assert.deepEqual(market.map(item => item.asset), ["gold", "nasdaq"]);
+  assert.match(market[0].reason, /\+7.00.*−5.05.*−5.95/);
+  assert.match(market[1].reason, /−0.79.*\+9.21%.*\+8.00%.*−1.21/);
+  assert.equal(cards.length, 5);
+  const [risk, gold, fund] = cards;
+  assert.match(gold.observation, /−80.00 元/);
+  assert.match(gold.reason, /\+140.00.*−101.00.*−119.00/);
+  assert.match(fund.observation, /\+160.00 元/);
+  assert.match(fund.reason, /\+200.00.*−15.71.*−24.29/);
+  assert.match(risk.observation, /2 项合计 16,280.00.*86.73%.*019442/);
+  assert.match(risk.reason, /5%.*814.00.*超出 14.00/);
+  assert.ok(cards.every(card => LESSONS.some(lesson => lesson.id === card.lessonId)));
+  assert.ok(market.every(card => card.sources.some(link => link.url.includes("ecb.europa.eu"))));
+});
+
+test("misaligned dates, futures basis, missing NAV and missing FX never produce spurious attribution", () => {
+  const changed = { ...edition, movements: edition.movements.map(move => {
+    if (move.id === "domestic") return { ...move, previousDate: "2026-12-03" };
+    if (move.id === "fund") return { ...move, date: "2026-12-08" };
+    return move;
+  }) };
+  const [risk, gold, fund] = briefInsights(profile, changed, empty, empty, fx);
+  assert.match(risk.observation, /另有 1 项缺价格或汇率/);
+  assert.match(gold.reason, /窗口不同/);
+  assert.match(fund.reason, /仍待可比净值/);
+  const futures = { ...edition, movements: edition.movements.map(move =>
+    move.id === "gold" ? { ...move, name: "COMEX黄金连续期货" } : move) };
+  assert.match(briefInsights(EMPTY_PROFILE, futures, empty, empty, fx)[0].reason, /期货基差/);
+  const partial = briefInsights(profile, edition, empty, empty, { rates: { [day]: 6.95 } });
+  assert.equal(partial.length, 3);
+  assert.ok(publicCards(partial).every(card => card.reason.includes("参考汇率")));
+  assert.equal(briefInsights(profile, { reviewDate: day, movements: [] }, empty, empty, null).length, 2);
+});
+
+test("custom stocks use a dated A-share comparison and show a reversal after USD conversion", () => {
+  const stock = { symbol: "sh600000", name: "甲", kind: "stock", currency: "CNY", units: 10 };
+  const usd = { symbol: "XYZ", name: "乙", kind: "stock", currency: "USD", units: 10 };
+  const index = { symbol: "sh000300", name: "沪深300", kind: "index", currency: "CNY" };
+  function quote(item, close) {
+    return [item.symbol, { ...item, url: "https://example.org/" + item.symbol,
+      closes: { [prior]: 100, [day]: close, "2026-12-08": 200 }, previousDates: { [day]: prior } }];
+  }
+  const items = new Map([quote(stock, 105), quote(usd, 100.5), quote(index, 101)]);
+  const personal = { ...EMPTY_PROFILE, positions: [usd, stock] };
+  const cards = briefInsights(personal, edition, items, items, fx);
+  assert.match(cards[0].observation, /8,034.75/);
+  assert.doesNotMatch(cards[0].reason, /可承受亏损/);
+  assert.match(cards[1].reason, /沪深300.*\+10.00 元.*\+40.00 元/);
+  assert.match(cards[2].observation, /−15.25 元/);
+  assert.match(cards[2].reason, /\+35.00 元.*−50.25 元.*反转/);
+  const missing = briefInsights(personal, edition, items, items, null);
+  assert.match(missing[0].observation, /另有 1 项缺价格或汇率/);
+  assert.match(missing[2].observation, /人民币金额待补/);
+  assert.deepEqual(publicCards(cards), briefInsights(EMPTY_PROFILE, edition, empty, empty, fx));
+});

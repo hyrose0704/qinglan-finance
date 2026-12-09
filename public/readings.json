@@ -1,0 +1,654 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-09T01:23:27.670Z",
+  "items": [
+    {
+      "source": "欧洲央行",
+      "title": "When the unthinkable happens : perceptions of monetary policy in tail events",
+      "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3315~dc55853ebf.en.pdf",
+      "publishedAt": "2026-12-07T10:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.034Z",
+      "lessonId": "policy-surprise",
+      "guide": "记下决策前市场预期、实际政策和后续指引，按公布时间对齐短端利率与持仓行情。若价格提前变动，检查预期是否早已调整。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "BIS Quarterly Review, December 2026",
+      "url": "https://www.bis.org/publications/qr-202612",
+      "publishedAt": "2026-12-07T00:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:56.161Z",
+      "lessonId": "portfolio-stress",
+      "guide": "先找出研究设定的冲击幅度与时间范围。改用自己的持仓权重分别计算，再检验多类资产同时下跌时需要多少流动资金。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "The term structure of dollar funding",
+      "url": "https://www.bis.org/publications/working-paper-1404-term-structure-dollar-funding",
+      "publishedAt": "2026-12-04T00:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:56.161Z",
+      "lessonId": "fx-attribution",
+      "guide": "先查论文用哪种汇率和计价货币。核对海外基金是否对冲，再把标的收益与美元兑人民币变动复合，比较同区间人民币净值。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "AI firms’ FX borrowing",
+      "url": "https://www.bis.org/publications/bulletin-142-ai-firms-fx-borrowing",
+      "publishedAt": "2026-12-04T00:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:56.161Z",
+      "lessonId": "fx-attribution",
+      "guide": "先查论文用哪种汇率和计价货币。核对海外基金是否对冲，再把标的收益与美元兑人民币变动复合，比较同区间人民币净值。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "Foreign demand for stablecoins and the US dollar",
+      "url": "https://www.bis.org/publications/bulletin-141-foreign-demand-stablecoins-and-us-dollar",
+      "publishedAt": "2026-12-03T00:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:56.161Z",
+      "lessonId": "fx-attribution",
+      "guide": "先查论文用哪种汇率和计价货币。核对海外基金是否对冲，再把标的收益与美元兑人民币变动复合，比较同区间人民币净值。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "Monetary policy in a world of high debt: the role of the central bank’s balance sheet",
+      "url": "https://www.bis.org/publications/working-paper-1403-monetary-policy-world-high-debt-role-central-banks-balance-sheet",
+      "publishedAt": "2026-12-02T00:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:56.161Z",
+      "lessonId": "policy-surprise",
+      "guide": "记下决策前市场预期、实际政策和后续指引，按公布时间对齐短端利率与持仓行情。若价格提前变动，检查预期是否早已调整。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "A global long-run quarterly GDP database: sources, construction and validation",
+      "url": "https://www.bis.org/publications/working-paper-1402-global-long-run-quarterly-gdp-database-sources-construction-and-validation",
+      "publishedAt": "2026-12-01T00:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:56.161Z",
+      "lessonId": "cycle-normalization",
+      "guide": "核对数据是单月还是累计。把订单、产量和利润放在同一周期，再用持仓公司的行业与收入结构检查全国趋势能否解释它的盈利。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局服务业调查中心首席统计师霍丽慧解读2026年11月中国采购经理指数",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202611/t20261130_1965954.html",
+      "publishedAt": "2026-11-30T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:55.524Z",
+      "lessonId": "cycle-normalization",
+      "guide": "核对数据是单月还是累计。把订单、产量和利润放在同一周期，再用持仓公司的行业与收入结构检查全国趋势能否解释它的盈利。"
+    },
+    {
+      "source": "欧洲央行",
+      "title": "A multivariate scenario simulator",
+      "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3314~d53b357635.en.pdf",
+      "publishedAt": "2026-11-30T10:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.034Z",
+      "lessonId": "portfolio-stress",
+      "guide": "先找出研究设定的冲击幅度与时间范围。改用自己的持仓权重分别计算，再检验多类资产同时下跌时需要多少流动资金。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "When China buys, not when it sells: the divergent global inflation effects of Chinese shocks",
+      "url": "https://www.bis.org/publications/working-paper-1401-when-china-buys-not-when-it-sells-divergent-global-inflation-effects-chinese-shocks",
+      "publishedAt": "2026-11-30T00:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:56.161Z",
+      "lessonId": "inflation-base",
+      "guide": "把同比拆成当月变化和去年基数，再核对核心分项。判断利率影响时，另看公告前预期与公告后债券收益率。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局工业司首席统计师于卫宁解读2026年1—10月份工业企业利润数据",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202611/t20261127_1965950.html",
+      "publishedAt": "2026-11-27T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:55.524Z",
+      "lessonId": "cycle-normalization",
+      "guide": "核对数据是单月还是累计。把订单、产量和利润放在同一周期，再用持仓公司的行业与收入结构检查全国趋势能否解释它的盈利。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "Banking across borders: where to lend from differs by sector",
+      "url": "https://www.bis.org/publications/working-paper-1400-banking-across-borders-where-lend-differs-sector",
+      "publishedAt": "2026-11-27T00:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:56.161Z",
+      "lessonId": "bank-book-value",
+      "guide": "对照持有银行的息差、拨备、资本充足率和可持续净资产收益率。核对研究样本的监管要求与贷款结构是否相近。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "Inflation expectations in the context of climate change and the green transition",
+      "url": "https://www.bis.org/publications/working-paper-1399-inflation-expectations-context-climate-change-and-green-transition",
+      "publishedAt": "2026-11-26T00:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:56.161Z",
+      "lessonId": "inflation-base",
+      "guide": "把同比拆成当月变化和去年基数，再核对核心分项。判断利率影响时，另看公告前预期与公告后债券收益率。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "Guidelines on counterparty credit risk management – Executive Summary",
+      "url": "https://www.bis.org/publications/fsi-insight-guidelines-counterparty-credit-risk-management-executive-summary",
+      "publishedAt": "2026-11-26T00:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:56.161Z",
+      "lessonId": "credit-spreads",
+      "guide": "对照同币种、同期限的低风险债券拆出信用利差，再查违约和流动性指标，判断持有的债券或借款企业受哪一项影响。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "The Surprising Stability of Hedge Fund Repo Haircuts",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/the-surprising-stability-of-hedge-fund-repo-haircuts-20261125.html",
+      "publishedAt": "2026-11-25T20:45:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "repo-liquidity",
+      "guide": "同时看融资利率、成交量和担保品折扣。若资金持续变贵，核对杠杆持仓的追加保证金需求和可动用现金。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "Why Has Global Trade Remained Resilient Despite High Trade Policy Uncertainty?",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/why-has-global-trade-remained-resilient-despite-high-trade-policy-uncertainty-20261124.html",
+      "publishedAt": "2026-11-24T21:31:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "revenue-drivers",
+      "guide": "先定位受影响的行业和地区，再拆销量、售价与汇率。用公司分部收入估计敞口，下一次财报核对订单和收入兑现情况。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "Increasing International Interdependence: Global Supply Chains and Cross-Border Macroeconomic Spillovers",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/increasing-international-interdependence-global-supply-chains-and-cross-border-macroeconomic-spillovers-20261120.html",
+      "publishedAt": "2026-11-20T19:30:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "revenue-drivers",
+      "guide": "先定位受影响的行业和地区，再拆销量、售价与汇率。用公司分部收入估计敞口，下一次财报核对订单和收入兑现情况。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "Europe’s Natural Gas Outlook for the Upcoming Winter 2026/2027",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/europes-natural-gas-outlook-for-the-upcoming-winter-2026-2027-20261120.html",
+      "publishedAt": "2026-11-20T19:30:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "gross-margin",
+      "guide": "比较行业出厂价和原料价格。再查公司能否调价、库存周转需要多久，判断成本变化可能在哪个季度进入毛利。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "When productivity booms, do interest rates rise?",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/when-productivity-booms-do-interest-rates-rise-20261120.html",
+      "publishedAt": "2026-11-20T19:30:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "real-yields",
+      "guide": "把名义收益率与同期限通胀预期放在一起看。若实际利率变化，再分别检验黄金的持有成本和成长股的折现率假设。"
+    },
+    {
+      "source": "欧洲央行",
+      "title": "Transatlantic securitisation gap revisited: comparing EU and US securitisation architectures",
+      "url": "https://www.ecb.europa.eu/pub/pdf/scpops/ecb.op403.en.pdf",
+      "publishedAt": "2026-11-19T10:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.034Z",
+      "lessonId": "credit-spreads",
+      "guide": "对照同币种、同期限的低风险债券拆出信用利差，再查违约和流动性指标，判断持有的债券或借款企业受哪一项影响。"
+    },
+    {
+      "source": "欧洲央行",
+      "title": "Financial stability risks from large IPOs, equity issuance and passive investing",
+      "url": "https://www.ecb.europa.eu/press/financial-stability-publications/fsr/special/html/ecb.fsrart202611_03~46e116aeb8.en.html",
+      "publishedAt": "2026-11-18T09:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.034Z",
+      "lessonId": "index-lookthrough",
+      "guide": "核对指数权重、调仓规则与基金披露。把多只基金穿透到同一公司或行业，估计共同持仓遇到冲击时的影响。"
+    },
+    {
+      "source": "欧洲央行",
+      "title": "Financial stability implications of AI adoption in the financial industry and the real economy",
+      "url": "https://www.ecb.europa.eu/press/financial-stability-publications/fsr/special/html/ecb.fsrart202611_01~dd6e15a84a.en.html",
+      "publishedAt": "2026-11-18T09:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.034Z",
+      "lessonId": "research-capitalization",
+      "guide": "把行业技术投入与企业自由现金流分开核对。查研发支出、资本开支和新增收入，再比较不同回收期下的估值。"
+    },
+    {
+      "source": "欧洲央行",
+      "title": "Financial Stability Review, November 2026",
+      "url": "https://www.ecb.europa.eu/press/financial-stability-publications/fsr/html/ecb.fsr202611~e03b919d36.en.html",
+      "publishedAt": "2026-11-18T09:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.034Z",
+      "lessonId": "portfolio-stress",
+      "guide": "先找出研究设定的冲击幅度与时间范围。改用自己的持仓权重分别计算，再检验多类资产同时下跌时需要多少流动资金。"
+    },
+    {
+      "source": "欧洲央行",
+      "title": "Monetary policy, segmented capital markets and innovation",
+      "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3311~66cc2a4d65.en.pdf",
+      "publishedAt": "2026-11-17T10:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.034Z",
+      "lessonId": "research-capitalization",
+      "guide": "把行业技术投入与企业自由现金流分开核对。查研发支出、资本开支和新增收入，再比较不同回收期下的估值。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局新闻发言人就2026年10月份国民经济运行情况答记者问",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202611/t20261116_1965869.html",
+      "publishedAt": "2026-11-16T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:55.524Z",
+      "lessonId": "cycle-normalization",
+      "guide": "核对数据是单月还是累计。把订单、产量和利润放在同一周期，再用持仓公司的行业与收入结构检查全国趋势能否解释它的盈利。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局工业司首席统计师孙晓解读2026年10月份工业生产数据",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202611/t20261116_1965852.html",
+      "publishedAt": "2026-11-16T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:55.524Z",
+      "lessonId": "cycle-normalization",
+      "guide": "核对数据是单月还是累计。把订单、产量和利润放在同一周期，再用持仓公司的行业与收入结构检查全国趋势能否解释它的盈利。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局投资司张刚解读2026年1—10月份投资数据",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202611/t20261116_1965851.html",
+      "publishedAt": "2026-11-16T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:55.524Z",
+      "lessonId": "revenue-drivers",
+      "guide": "先定位受影响的行业和地区，再拆销量、售价与汇率。用公司分部收入估计敞口，下一次财报核对订单和收入兑现情况。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局贸经司首席统计师袁彦解读1—10月份消费市场数据",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202611/t20261116_1965850.html",
+      "publishedAt": "2026-11-16T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:55.524Z",
+      "lessonId": "revenue-drivers",
+      "guide": "先定位受影响的行业和地区，再拆销量、售价与汇率。用公司分部收入估计敞口，下一次财报核对订单和收入兑现情况。"
+    },
+    {
+      "source": "欧洲央行",
+      "title": "The impact of monetary policy on productivity",
+      "url": "https://www.ecb.europa.eu/pub/pdf/scpops/ecb.op402.en.pdf",
+      "publishedAt": "2026-11-15T23:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.034Z",
+      "lessonId": "policy-surprise",
+      "guide": "记下决策前市场预期、实际政策和后续指引，按公布时间对齐短端利率与持仓行情。若价格提前变动，检查预期是否早已调整。"
+    },
+    {
+      "source": "欧洲央行",
+      "title": "The macroeconomic effects of defence spending: what impact beyond GDP?",
+      "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3310~6ef5699d9a.en.pdf",
+      "publishedAt": "2026-11-12T10:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.034Z",
+      "lessonId": "cycle-normalization",
+      "guide": "核对数据是单月还是累计。把订单、产量和利润放在同一周期，再用持仓公司的行业与收入结构检查全国趋势能否解释它的盈利。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2026年第三季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/2026nhbzczxbg/2026111614185279792/index.html",
+      "publishedAt": "2026-11-11T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "Ready-to-run global liquidity stress tests for banks and banking systems",
+      "url": "https://www.bis.org/publications/working-paper-1394-ready-to-run-global-liquidity-stress-tests-banks-and-banking-systems",
+      "publishedAt": "2026-11-11T00:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:56.161Z",
+      "lessonId": "portfolio-stress",
+      "guide": "先找出研究设定的冲击幅度与时间范围。改用自己的持仓权重分别计算，再检验多类资产同时下跌时需要多少流动资金。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "US monetary policy, macroeconomic news and the global secular decline of interest rates",
+      "url": "https://www.bis.org/publications/working-paper-1393-us-monetary-policy-macroeconomic-news-and-global-secular-decline-interest-rates",
+      "publishedAt": "2026-11-10T00:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:56.161Z",
+      "lessonId": "real-yields",
+      "guide": "把名义收益率与同期限通胀预期放在一起看。若实际利率变化，再分别检验黄金的持有成本和成长股的折现率假设。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "U.S. Private Credit Vehicles: Institutional Structure and Aggregate Balance Sheets",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/u-s-private-credit-vehicles-institutional-structure-and-aggregate-balance-sheets-20261109.html",
+      "publishedAt": "2026-11-09T17:30:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "credit-spreads",
+      "guide": "对照同币种、同期限的低风险债券拆出信用利差，再查违约和流动性指标，判断持有的债券或借款企业受哪一项影响。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "A Common Pattern behind Diverging Fortunes: U.S. Tariffs and Exports from Canada and Mexico",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/a-common-pattern-behind-diverging-fortunes-u-s-tariffs-and-exports-from-canada-and-mexico-20261109.html",
+      "publishedAt": "2026-11-09T17:30:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "revenue-drivers",
+      "guide": "先定位受影响的行业和地区，再拆销量、售价与汇率。用公司分部收入估计敞口，下一次财报核对订单和收入兑现情况。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "Gold Reserve Relocations: Are They Always Bad News for U.S. Dollar Reserves?",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/gold-reserve-relocations-are-they-always-bad-news-for-u-s-dollar-reserves-20261109.html",
+      "publishedAt": "2026-11-09T17:30:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "gold-premium",
+      "guide": "核对研究讨论的是储备数量、估值还是实际买卖。看国内金价时，用同一时刻的美元金价、汇率和境内溢价逐项复算。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局城市司首席统计师董莉娟解读2026年10月份CPI和PPI数据",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202611/t20261109_1965796.html",
+      "publishedAt": "2026-11-09T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:55.524Z",
+      "lessonId": "inflation-base",
+      "guide": "把同比拆成当月变化和去年基数，再核对核心分项。判断利率影响时，另看公告前预期与公告后债券收益率。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "The Effect of Oil Prices on Core Inflation: Recent Evidence from the Advanced Economies",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/the-effect-of-oil-prices-on-core-inflation-recent-evidence-from-the-advanced-economies-20261109.html",
+      "publishedAt": "2026-11-09T14:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "inflation-base",
+      "guide": "把同比拆成当月变化和去年基数，再核对核心分项。判断利率影响时，另看公告前预期与公告后债券收益率。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "Scenarios for future banking: implications for profitability, liquidity and solvency",
+      "url": "https://www.bis.org/publications/scenarios-future-banking-implications-profitability-liquidity-and-solvency",
+      "publishedAt": "2026-11-04T00:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:56.161Z",
+      "lessonId": "bank-book-value",
+      "guide": "对照持有银行的息差、拨备、资本充足率和可持续净资产收益率。核对研究样本的监管要求与贷款结构是否相近。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局服务业调查中心首席统计师霍丽慧解读2026年10月中国采购经理指数",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202610/t20261031_1965719.html",
+      "publishedAt": "2026-10-31T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:55.524Z",
+      "lessonId": "cycle-normalization",
+      "guide": "核对数据是单月还是累计。把订单、产量和利润放在同一周期，再用持仓公司的行业与收入结构检查全国趋势能否解释它的盈利。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "Treasury Issuance and Dealer Balance Sheets",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/treasury-issuance-and-dealer-balance-sheets-20261030.html",
+      "publishedAt": "2026-10-30T17:20:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "yield-curve",
+      "guide": "比较同一币种的短端和长端收益率变化，核对债券发行节奏与政策预期。持有债基时，按组合久期估算同幅利率变动的影响。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局工业司首席统计师于卫宁解读2026年1—9月份工业企业利润数据",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202610/t20261027_1965698.html",
+      "publishedAt": "2026-10-27T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:55.524Z",
+      "lessonId": "cycle-normalization",
+      "guide": "核对数据是单月还是累计。把订单、产量和利润放在同一周期，再用持仓公司的行业与收入结构检查全国趋势能否解释它的盈利。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "Government Bonds’ Safe-Haven Property and Inflationary Pressures",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/government-bonds-safe-haven-property-and-inflationary-pressures-20261016.html",
+      "publishedAt": "2026-10-16T18:15:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "inflation-base",
+      "guide": "把同比拆成当月变化和去年基数，再核对核心分项。判断利率影响时，另看公告前预期与公告后债券收益率。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "Ripples in the Reserve Pool: Unveiling Liquidity Signals from the Federal Funds Market",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/ripples-in-the-reserve-pool-unveiling-liquidity-signals-from-the-federal-funds-market-20261016.html",
+      "publishedAt": "2026-10-16T16:20:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "repo-liquidity",
+      "guide": "同时看融资利率、成交量和担保品折扣。若资金持续变贵，核对杠杆持仓的追加保证金需求和可动用现金。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "Introducing Private Credit into the Financial Accounts of the United States",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/introducing-private-credit-into-the-financial-accounts-of-the-united-states-20261016.html",
+      "publishedAt": "2026-10-16T14:25:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "credit-spreads",
+      "guide": "对照同币种、同期限的低风险债券拆出信用利差，再查违约和流动性指标，判断持有的债券或借款企业受哪一项影响。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "The Rise of Semiliquid Funds for Retail Investors",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/the-rise-of-semiliquid-funds-for-retail-investors-20261014.html",
+      "publishedAt": "2026-10-14T14:00:00.000Z",
+      "firstSeenAt": "2026-12-09T01:21:54.294Z",
+      "lessonId": "portfolio-stress",
+      "guide": "先找出研究设定的冲击幅度与时间范围。改用自己的持仓权重分别计算，再检验多类资产同时下跌时需要多少流动资金。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2026年第二季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/2026nhbzczxbg/2026081218435062865/index.html",
+      "publishedAt": "2026-08-12T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2026年第一季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/2026nhbzczxbg/2026052015172981527/index.html",
+      "publishedAt": "2026-05-11T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2025年第四季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/f5c4690f2cbd40918bf24c2d39ac58af/2026040808591661338/index.html",
+      "publishedAt": "2026-02-10T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2025年第三季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/f5c4690f2cbd40918bf24c2d39ac58af/2025111413250965929/index.html",
+      "publishedAt": "2025-11-11T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2025年第二季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/f5c4690f2cbd40918bf24c2d39ac58af/b3e8c1a2b07d4facb38f4a7426415252/index.html",
+      "publishedAt": "2025-08-15T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2025年第一季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/f5c4690f2cbd40918bf24c2d39ac58af/2025091218344076234/index.html",
+      "publishedAt": "2025-05-09T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2024年第四季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/5347949/ad0bc3efe0234fed8cc6260a134a6e95/index.html",
+      "publishedAt": "2025-02-13T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2024年第三季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/5347949/afbfa5df25ee45889d916a2819b60a43/index.html",
+      "publishedAt": "2024-11-08T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2024年第二季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/5347949/2025100917195573922/index.html",
+      "publishedAt": "2024-08-09T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2024年第一季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/5347949/4fcccad1c1b342c18c1832aa7469cac1/index.html",
+      "publishedAt": "2024-05-10T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2023年第四季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/4883187/cd2196ad2fdf454a9207100c4acff45e/index.html",
+      "publishedAt": "2024-02-08T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2023年第三季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/4883187/1f14dbe28ec4408cbf45cee06f86808a/index.html",
+      "publishedAt": "2023-11-27T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2023年第二季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/4883187/e6dc129d48d9474cb6455691eee05766/index.html",
+      "publishedAt": "2023-08-17T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2023年第一季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/4883187/487332be0c8c434aa096b8f5b8c9d66d/index.html",
+      "publishedAt": "2023-05-15T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2022年第四季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/4584071/d7e45aa7d98c4664a9a6c2393d16787d/index.html",
+      "publishedAt": "2023-02-24T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2022年第三季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/4584071/41e6caf3396f4e96b37f400bfa148b6d/index.html",
+      "publishedAt": "2022-11-16T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2022年第二季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/4584071/2605ad0a2ae24eae961851ce56cce8f9/index.html",
+      "publishedAt": "2022-08-10T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2022年第一季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/4584071/b455ea168faa400199173a3f02bd2db1/index.html",
+      "publishedAt": "2022-05-09T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2021年第四季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/4246985/75d90372c9174bde9287c2c30935b477/index.html",
+      "publishedAt": "2022-02-11T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2021年第三季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/4246985/a44fb8cdcea94ddbaa661a88938b5337/index.html",
+      "publishedAt": "2021-11-19T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2021年第二季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/4246985/66040539e54c43e7b1f636a0f9e72ac5/index.html",
+      "publishedAt": "2021-08-09T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2021年第一季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/4246985/f13557ddebc344d2951a8c6b24a1ad1b/index.html",
+      "publishedAt": "2021-05-11T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    },
+    {
+      "source": "中国人民银行",
+      "title": "2020年第四季度中国货币政策执行报告",
+      "url": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/4021036/8d39aa9d730046c896289d17c09346d2/index.html",
+      "publishedAt": "2021-02-08T15:59:59.999Z",
+      "firstSeenAt": "2026-12-09T01:21:54.557Z",
+      "lessonId": "macro-transmission",
+      "guide": "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"
+    }
+  ],
+  "sources": [
+    {
+      "source": "中国人民银行",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-09T01:23:27.670Z"
+    },
+    {
+      "source": "国家统计局",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-09T01:23:27.670Z"
+    },
+    {
+      "source": "国际清算银行",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-09T01:23:27.670Z"
+    },
+    {
+      "source": "美联储研究札记",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-09T01:23:27.670Z"
+    },
+    {
+      "source": "欧洲央行",
+      "status": "ok",
+      "lastSuccessAt": "2026-12-09T01:23:27.670Z"
+    }
+  ]
+}

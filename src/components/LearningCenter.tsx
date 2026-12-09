@@ -9,6 +9,9 @@ import { EquityScenarioLab } from "./EquityScenarioLab";
 import { books, paths, readings, sourceCount } from "@/lib/reading-guide";
 import { Bookshelf, ReadingPaths, ContinueReading } from "./ReadingGuide";
 import { LessonExperiment } from "./LessonExperiment";
+import { ResearchLibrary, ReadingLinks } from "./ResearchLibrary";
+import { readReadings } from "@/lib/research-readings";
+import { useMarketSnapshot } from "./useMarketSnapshot";
 import "../research-learning.css";
 
 interface Props {
@@ -92,12 +95,13 @@ export function LearningCenter({ profile, balances, privacy, topic, selectTopic,
   const articleTitle = useRef<HTMLHeadingElement>(null);
   const lab = useRef<HTMLDivElement>(null);
   const guide = useRef<HTMLDivElement>(null);
-  const guideMode = topic === "books" || topic === "paths";
+  const updates = useMarketSnapshot("readings.json", readReadings);
+  const guideMode = topic === "books" || topic === "paths" || topic === "updates";
   const hasLab = ["basics","company","valuation"].includes(lesson.track);
   function openLesson(id: string) {
     selectTopic(id);
     requestAnimationFrame(() => {
-      if (id === "books" || id === "paths") {
+      if (id === "books" || id === "paths" || id === "updates") {
         guide.current?.scrollIntoView({block:"start"});
         return;
       }
@@ -134,13 +138,15 @@ export function LearningCenter({ profile, balances, privacy, topic, selectTopic,
     </section>
     {progress.error && <p className="warning-box" role="status">{progress.error}</p>}
     {!guideMode && topic !== lesson.id && <p className="warning-box">未找到这节课，已打开第一课。可以按标题重新搜索。</p>}
-    <KnowledgeSearch learn={openLesson} />
+    <KnowledgeSearch learn={openLesson} updates={updates.snapshot?.items || []} />
     <div ref={guide} className="guide-tabs" role="group" aria-label="浏览知识库">
       <button aria-pressed={!guideMode} onClick={() => selectTopic(lesson.id)}>课程目录 · {LESSONS.length}</button>
       <button aria-pressed={topic === "books"} onClick={() => selectTopic("books")}>经典书架 · {books.length}</button>
       <button aria-pressed={topic === "paths"} onClick={() => selectTopic("paths")}>学习路线 · {paths.length}</button>
+      <button aria-pressed={topic === "updates"} onClick={() => selectTopic("updates")}>研究更新</button>
     </div>
-    {topic === "books" ? <Bookshelf learn={openLesson} progress={progress.record}/> :
+    {topic === "updates" ? <ResearchLibrary {...updates} learn={openLesson}/> :
+      topic === "books" ? <Bookshelf learn={openLesson} progress={progress.record}/> :
       topic === "paths" ? <ReadingPaths learn={openLesson} progress={progress.record}/> : <>
     <div className="research-tracks" role="group" aria-label="选择学习主题">
       {(Object.keys(TRACKS) as Track[]).map(track => {
@@ -189,6 +195,7 @@ export function LearningCenter({ profile, balances, privacy, topic, selectTopic,
           {readings(lesson).map(source => <div key={source.url}>
             <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>
           </div>)}</div>
+        <ReadingLinks items={updates.snapshot?.items.filter(item => item.lessonId === lesson.id).slice(0, 3) || []}/>
         <ContinueReading id={lesson.id} learn={openLesson} progress={progress.record}/>
         <div className="lesson-actions">{hasLab ? <button className="button secondary" onClick={() => {
           lab.current?.focus({ preventScroll: true }); lab.current?.scrollIntoView({ block: "start" });

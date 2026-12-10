@@ -86,6 +86,8 @@ test("WeChat learning finds authors and books, explains retries and keeps earlie
     setStorageSync: (name, value) => saved.set(name, value),
     setClipboardData: ({ data }) => { copied = data; },
     navigateTo: ({ url }) => { destination = url; },
+    switchTab: ({ url }) => { destination = url; },
+    pageScrollTo: ({ selector }) => { destination = selector; },
   };
   const platform = { exports: {} };
   runInNewContext(readFileSync(join(runtime, "utils/platform.js"), "utf8"), { module: platform, wx });
@@ -94,19 +96,22 @@ test("WeChat learning finds authors and books, explains retries and keeps earlie
     subscribe(listener) { listener(); return () => {}; },
     refresh() {},
   };
+  const app = { market };
   function loadPage(name) {
     let page;
     runInNewContext(readFileSync(join(runtime, "pages", name, "index.js"), "utf8"), {
-      wx, getApp: () => ({ market }), Page: value => { page = value; },
+      wx, getApp: () => app, Page: value => { page = value; },
       require: file => file.endsWith("/platform.js") ? platform.exports : include(file.replace("../../", "")),
     });
-    page.setData = values => Object.assign(page.data, values);
+    page.setData = (values, done) => { Object.assign(page.data, values); done?.(); };
     return page;
   }
   const tap = dataset => ({ currentTarget: { dataset } });
   const learn = loadPage("learn");
   learn.onShow();
-  assert.equal(learn.data.tracks.length, 8);
+  assert.equal(learn.data.tracks.length, Object.keys(shared.TRACKS).length);
+  assert.equal(learn.data.mode, "map");
+  assert.equal(learn.data.next.id, shared.studyProgress({ cash: 1 }).nextId);
   assert.equal(learn.data.completed, 1);
   learn.search({ detail: { value: "GOLD study" } });
   assert.equal(learn.data.readings.length, 1);
@@ -146,6 +151,42 @@ test("WeChat learning finds authors and books, explains retries and keeps earlie
   valuation.onLoad({ id: "peer-multiples" });
   valuation.openLab();
   assert.equal(destination, "/pages/lab/index?mode=valuation");
+
+  const chart = loadPage("lesson");
+  chart.onLoad({ id: "candle-basics" });
+  assert.equal(chart.data.chart.direction, "阴线");
+  assert.equal(chart.data.chart.change, "+4.00%");
+  chart.moveClose({ detail: { value: 1080 } });
+  assert.equal(chart.data.chart.direction, "十字线");
+  assert.equal(chart.data.chart.shape.bodyHeight, 0);
+  chart.resetBar();
+  assert.equal(chart.data.chart.close, "10.40");
+  chart.selectBar(tap({ index: 1 }));
+  assert.equal(chart.data.chart.previous, "10.40");
+  assert.equal(chart.data.chart.direction, "阳线");
+  assert.equal(chart.data.chart.changeTone, "down");
+  chart.period(tap({ period: "week" }));
+  assert.equal(chart.data.chart.columns.length, 3);
+  assert.equal(chart.data.chart.close, "10.86");
+  assert.equal(chart.data.chart.volume, 694);
+  const moving = loadPage("lesson");
+  moving.onLoad({ id: "moving-averages" });
+  moving.toggleChart();
+  assert.match(moving.data.chart.average, /10\.480 元/);
+  moving.moveClose({ detail: { value: 1081 } });
+  assert.match(moving.data.chart.average, /10\.470 元/);
+  assert.equal(chart.data.next, chart.data.stage.ids[1]);
+  chart.answer(tap({ answer: chart.data.lesson.answer }));
+  chart.showMap();
+  assert.equal(destination, "/pages/learn/index");
+  learn.onShow();
+  assert.equal(destination, "#stage-" + chart.data.stage.id);
+  const stage = learn.data.outline.find(item => item.id === chart.data.stage.id);
+  assert.equal(stage.count, 1);
+  assert.equal(stage.lessons[0].done, true);
+  const boundary = loadPage("lesson");
+  boundary.onLoad({ id: shared.stages[0].ids.at(-1) });
+  assert.equal(boundary.data.next, shared.stages[1].ids[0]);
 });
 
 test("native brief and editor format matched gold, pending NAV, privacy and explicitly confirmed zero", () => {

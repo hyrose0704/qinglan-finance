@@ -1,15 +1,19 @@
 <view class="screen">
   <view class="hero">
     <text class="hero-overline">{{completed}} / {{total}} 节随堂题已答对</text>
-    <view class="hero-title">投资知识</view>
-    <text class="hero-date">按主题学习，或从一本书、一位作者、一个持仓问题开始。</text>
+    <view class="hero-title">金融投资知识地图</view>
+    <block wx:if="{{next}}">
+      <text class="hero-date">{{next.topic}} · {{next.level}} · {{next.minutes}} 分钟</text>
+      <button class="button hero-button full" data-id="{{next.id}}" bindtap="openLesson">{{completed ? '继续学习' : '从这里开始'}} · {{next.title}} ›</button>
+    </block>
+    <text wx:else class="hero-date">已答对全部随堂题。展开各阶段，用自己的持仓完成练习。</text>
   </view>
   <view class="card">
     <view class="row">
       <view class="section-title">搜索课程与研究</view>
       <button wx:if="{{query}}" class="clear-search" bindtap="clearSearch">清空</button>
     </view>
-    <input class="input field" value="{{query}}" bindinput="search" placeholder="搜书名、作者或术语，如博格、跟踪误差" placeholder-class="placeholder" maxlength="160" confirm-type="search" />
+    <input class="input field" value="{{query}}" bindinput="search" placeholder="搜书名、作者或术语，如 K 线、估值" placeholder-class="placeholder" maxlength="160" confirm-type="search" />
     <text wx:if="{{query && !searching}}" class="detail">请输入至少两个字或字母。</text>
     <block wx:if="{{searching}}">
       <view wx:for="{{results}}" wx:key="id" class="ledger">
@@ -21,7 +25,35 @@
       <text wx:if="{{results.length === 12}}" class="detail">最多展示 12 节相关课程。可补充关键词缩小范围。</text>
     </block>
   </view>
-  <view class="card">
+  <view wx:if="{{!searching}}" class="segmented toolbar">
+    <button class="segment {{mode === 'map' ? 'active' : ''}}" data-mode="map" bindtap="setMode">知识地图</button>
+    <button class="segment {{mode === 'topics' ? 'active' : ''}}" data-mode="topics" bindtap="setMode">主题目录</button>
+    <button class="segment {{mode === 'readings' ? 'active' : ''}}" data-mode="readings" bindtap="setMode">研究更新</button>
+  </view>
+  <block wx:if="{{!searching && mode === 'map'}}">
+    <view class="row shortcuts">
+      <button class="button light" data-id="stock-ownership" bindtap="openLesson">股票入门 ›</button>
+      <button class="button light" data-id="candle-basics" bindtap="openLesson">动手读 K 线 ›</button>
+    </view>
+    <view wx:for="{{outline}}" wx:for-item="stage" wx:key="id" id="stage-{{stage.id}}" class="card">
+      <button class="stage-heading" data-id="{{stage.id}}" bindtap="toggleStage">
+        <view class="row"><text class="section-title grow">{{stage.title}}</text><text>{{expanded === stage.id ? '收起' : '展开'}}</text></view>
+        <text class="detail">{{stage.goal}}</text>
+        <view class="row progress-row">
+          <view class="grow progress"><view style="width:{{stage.percent}}%"></view></view>
+          <text class="small">{{stage.count}} / {{stage.total}} 节已答对</text>
+        </view>
+      </button>
+      <block wx:if="{{expanded === stage.id}}">
+        <view class="watch"><text class="label">阶段练习</text><text class="detail">{{stage.practice}}</text></view>
+        <view wx:for="{{stage.lessons}}" wx:key="id" class="ledger">
+          <button class="full-link" data-id="{{item.id}}" bindtap="openLesson">{{item.title}} <text>›</text></button>
+          <text class="small">{{item.level}} · {{item.minutes}} 分钟{{item.done ? ' · 已答对' : ''}}</text>
+        </view>
+      </block>
+    </view>
+  </block>
+  <view wx:if="{{searching || mode === 'readings'}}" class="card">
     <view class="section-title">{{searching ? '相关研究' : '近期研究'}} · {{readingCount}} 篇</view>
     <text wx:if="{{checkedAt}}" class="small block">最近检查 {{checkedAt}}（北京） · 点标题复制原文链接</text>
     <text wx:if="{{readingNote}}" class="detail">{{readingNote}}</text>
@@ -34,7 +66,7 @@
     <text wx:if="{{!readingCount}}" class="detail">{{readingLoading ? '正在读取研究资料…' : searching ? '暂未匹配到研究。' : '暂时没有可用的研究资料。'}}</text>
     <button wx:if="{{readingCount > readings.length}}" class="full-link" bindtap="moreReadings">查看更多研究 <text>＋</text></button>
   </view>
-  <view class="card">
+  <view wx:if="{{!searching && mode === 'topics'}}" class="card">
     <view class="section-title">按主题学习</view>
     <view class="topic-grid">
       <button wx:for="{{tracks}}" wx:key="id" class="topic {{item.id === track ? 'active' : ''}}" data-id="{{item.id}}" bindtap="setTrack">

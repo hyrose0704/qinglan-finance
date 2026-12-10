@@ -126,7 +126,8 @@ export function MorningBrief({ portfolio, china, market, profile, privacy, loadi
         <a href="#learn/gold-premium">拆解国内金价</a>
         <a href="#learn/tracking-difference">核对基金跟踪差额</a>
         <a href="#learn/policy-surprise">读懂政策预期差</a>
-        <a href="#learn/paths">更多学习路线 →</a>
+        <a href="#learn/candle-basics">读懂第一根 K 线</a>
+        <a href="#learn/map">回到知识地图 →</a>
       </div>
       <div className="brief-source-bar">
         <span>本期初刊 {clock(edition.generatedAt)}（北京）{edition.updatedAt && edition.updatedAt !== edition.generatedAt && ` · 更新 ${clock(edition.updatedAt)}`}</span>

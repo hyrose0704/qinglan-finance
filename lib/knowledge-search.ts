@@ -2,7 +2,7 @@ import { LESSONS, TRACKS } from "./curriculum.ts";
 import { books, bookSource, readings } from "./reading-guide.ts";
 
 function normalize(value: string): string {
-  return value.normalize("NFKC").toLowerCase().replace(/\bp\s*\/?\s*e\b/g, "市盈率")
+  return value.normalize("NFKC").toLowerCase().replace(/k\s*线/g, "k线").replace(/\bp\s*\/?\s*e\b/g, "市盈率")
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
@@ -36,6 +36,8 @@ const COMMON_WORDS = new Set(["多少", "怎么", "什么", "如何", "应该", 
 const compact = (value: string) => normalize(value).replace(/ /g, "");
 const concepts = ["黄金", "实际利率", "降息", "纳指", "房贷", "退休", "回购", "基准率", "跟踪误差", "溢价", "安全边际", "再平衡", "回撤", "股东盈余", "风险预算"];
 const aliases: Record<string, string[]> = {
+  "candle-basics": ["K线", "K线图", "K线怎么看", "怎么看K线", "蜡烛图", "阴阳线", "日本蜡烛图"],
+  "stock-ownership": ["股票", "股票入门", "股票基础", "股票是什么", "新手学股票"],
   risk: ["亏损回本", "回本", "亏损"],
   reserve: ["应急金", "备用金"], qdii: ["QDII汇率", "QDII"],
   "peer-multiples": ["市盈率", "PE"], "dcf-equity-bridge": ["DCF", "DCF终值"],
@@ -53,11 +55,15 @@ const index = LESSONS.map(lesson => {
     }
   }
   passages.push({ title: "动手练习", text: lesson.task });
-  const tags = [...(lesson.keywords || []), ...(aliases[lesson.id] || []), TRACKS[lesson.track]].map(compact);
+  const tags = [...(lesson.keywords || []), ...(aliases[lesson.id] || [])].map(compact);
+  const track = compact(TRACKS[lesson.track]);
   const shelf = books.filter(book => book.ids[0] === lesson.id)
     .map(book => ({ name: compact([book.title,book.author,book.aliases].join(" ")), book }));
   const references = readings(lesson).map(source => compact(source.title));
-  return { lesson, title: normalize(lesson.title), tags, shelf, references, goal: normalize(lesson.goal),
+  const tokens = new Set([lesson.title, ...(lesson.keywords || []), ...passages.map(p => p.title + " " + p.text),
+    ...readings(lesson).map(r => r.title), ...shelf.map(entry => entry.book.aliases)]
+    .join(" ").toLowerCase().match(/[a-z][a-z0-9]+/g) || []);
+  return { lesson, title: normalize(lesson.title), tags, track, tokens, shelf, references, goal: normalize(lesson.goal),
     passages: passages.map(section => ({ ...section, heading: normalize(section.title), body: normalize(section.text) })) };
 });
 
@@ -77,12 +83,14 @@ export function searchKnowledge(input: string, limit = 3) {
   const key = compact(query);
   const matched = [...CONCEPTS,...concepts].filter(term => query.includes(term));
   const specific = matched.filter(term => !matched.some(other => other !== term && other.includes(term)));
-  const ranked = index.map(({lesson, title, passages, tags, shelf, references, goal}) => {
+  // A standalone indicator such as MACD should not match an author's surname such as MacDonald.
+  const exactWord = /^[a-z][a-z0-9]+$/.test(query) ? index.filter(row => row.tokens.has(query)) : [];
+  const ranked = (exactWord.length ? exactWord : index).map(({lesson, title, passages, tags, track, shelf, references, goal}) => {
     const tagScore = tags.reduce((best, tag) => Math.max(best, tag === key ? 34 :
       tag.length >= 2 && key.includes(tag) ? Math.min(26, 6 + tag.length * 2) : tag.includes(key) ? 5 : 0), 0);
     const book = shelf.find(entry => entry.name.includes(key))?.book;
     const bookScore = book ? 38 : references.some(name => name.includes(key)) ? 16 : 0;
-    const extra = tagScore + bookScore + (goal.includes(query) ? 4 : 0);
+    const extra = Math.max(tagScore, track === key ? 14 : 0) + bookScore + (goal.includes(query) ? 4 : 0);
     const sections = passages.map(section => {
       const {heading, body} = section;
       const exact = (title.includes(query) ? 10 : 0) + (heading.includes(query) ? 6 : 0) + (body.includes(query) ? 3 : 0);
@@ -98,6 +106,6 @@ export function searchKnowledge(input: string, limit = 3) {
       heading: sections[0].title, text: sections[0].text, score: sections[0].score };
   });
   ranked.sort((a, b) => b.score - a.score);
-  const cutoff = Math.max(3, ranked[0].score * 0.25);
+  const cutoff = Math.max(4, ranked[0].score * 0.25);
   return ranked.filter(result => result.score >= cutoff).slice(0, Math.max(0, limit));
 }

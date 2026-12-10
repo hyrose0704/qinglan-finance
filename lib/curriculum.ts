@@ -5,16 +5,18 @@ import { PERSONAL_LIBRARY } from "./personal-library.ts";
 import { VALUE_LIBRARY } from "./value-library.ts";
 import { FUND_LIBRARY } from "./fund-library.ts";
 import { MACRO_LIBRARY } from "./macro-library.ts";
+import { STOCK_FOUNDATIONS } from "./stock-foundations.ts";
+import { CHART_LESSONS } from "./chart-lessons.ts";
 
 export const TRACKS = {
-  basics: "资金基础", household: "家庭规划", funds: "指数与基金", portfolio: "组合风险",
+  basics: "资金基础", stocks: "股票入门", charts: "K 线与量价", household: "家庭规划", funds: "指数与基金", portfolio: "组合风险",
   company: "公司与财报", valuation: "估值与预期", macro: "宏观与黄金", behavior: "行为与决策",
 } as const;
 export type Track = keyof typeof TRACKS;
 
 export interface LessonContent {
   keywords?: string[];
-  level?: "进阶" | "深入";
+  level?: "入门" | "进阶" | "深入";
   id: string;
   title: string;
   minutes: number;
@@ -155,6 +157,7 @@ const BASICS: LessonContent[] = [
 const courses: Lesson[] = [
   ...[...BASICS, ...PURCHASING_POWER_LESSONS].map(lesson => ({ ...lesson, track: "basics" as const })),
   ...COMPANY_LESSONS,
+  ...STOCK_FOUNDATIONS, ...CHART_LESSONS,
   ...VALUATION_RISK_LESSONS,
   ...PERSONAL_LIBRARY, ...FUND_LIBRARY, ...VALUE_LIBRARY, ...MACRO_LIBRARY,
 ];

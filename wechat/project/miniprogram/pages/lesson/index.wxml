@@ -1,10 +1,65 @@
 <view class="screen">
   <view wx:if="{{!lesson}}" class="card">这节课暂未找到。</view>
   <block wx:else>
+    <button class="map-return link" bindtap="showMap">‹ 知识地图 · {{stage.title}} · {{position}} / {{stage.ids.length}}</button>
     <view class="hero">
       <text class="hero-overline">{{track}} · {{level}} · {{lesson.minutes}} 分钟{{passed ? ' · 已答对' : ''}}</text>
       <view class="hero-title lesson-title">{{lesson.title}}</view>
       <text class="hero-date">{{lesson.goal}}</text>
+    </view>
+    <button wx:if="{{lesson.track === 'charts'}}" class="link map-return" bindtap="toggleChart">{{chart ? '收起读图练习' : '展开日 K、周 K 读图练习'}}</button>
+    <view wx:if="{{chart}}" class="card candle-lab">
+      <view class="section-title">动手拆一根 K 线</view>
+      <text class="detail">虚构的 15 个交易日，从左到右排列。点一根看细节。红色表示收盘高于开盘，绿色表示低于开盘，灰色表示相等。</text>
+      <view class="segmented">
+        <button class="segment {{!chart.weekly ? 'active' : ''}}" data-period="day" bindtap="period">日 K</button>
+        <button class="segment {{chart.weekly ? 'active' : ''}}" data-period="week" bindtap="period">周 K</button>
+      </view>
+      <view class="candles">
+        <button wx:for="{{chart.columns}}" wx:key="id" class="column {{chart.index === item.id ? 'chosen' : ''}} {{item.tone}}"
+          aria-label="{{item.label}}" data-index="{{item.id}}" bindtap="selectBar">
+          <view class="plot">
+            <view class="wick" style="top:{{item.top}}%;height:{{item.height}}%"></view>
+            <view class="body" style="top:{{item.bodyTop}}%;height:{{item.bodyHeight}}%"></view>
+          </view>
+          <view class="volume"><view class="volume-bar" style="height:{{item.volumeHeight}}%"></view></view>
+        </button>
+      </view>
+      <text class="small block">上图是价格，下图是每{{chart.period}}成交量。{{chart.range}}</text>
+      <view class="row field">
+        <button class="button light" data-index="{{chart.index - 1}}" disabled="{{chart.index === 0}}" bindtap="selectBar">上一根</button>
+        <text class="label">{{chart.label}}{{chart.edited ? ' · 假设' : ''}}</text>
+        <button class="button light" data-index="{{chart.index + 1}}" disabled="{{chart.index + 1 === chart.columns.length}}" bindtap="selectBar">下一根</button>
+      </view>
+      <text class="detail">放大看，粗的部分叫实体，两端是开盘价和收盘价。上下伸出的细线叫影线，标出价格到过的最高和最低位置。</text>
+      <view class="candle-detail">
+        <view class="large-candle {{chart.shape.tone}}">
+          <view class="previous-line" style="top:{{chart.previousTop}}%"></view>
+          <view class="wick" style="top:{{chart.shape.top}}%;height:{{chart.shape.height}}%"></view>
+          <view class="body" style="top:{{chart.shape.bodyTop}}%;height:{{chart.shape.bodyHeight}}%"></view>
+        </view>
+        <view class="measure">
+          <text class="label {{chart.shape.tone}}">{{chart.direction}}</text>
+          <text>最高 {{chart.highest}} 元</text>
+          <text>上影线长 {{chart.upper}} 元</text>
+          <text>开盘 {{chart.open}} 元</text>
+          <text>收盘 {{chart.close}} 元</text>
+          <text>实体长 {{chart.body}} 元</text>
+          <text>下影线长 {{chart.lower}} 元</text>
+          <text>最低 {{chart.lowest}} 元</text>
+        </view>
+      </view>
+      <text class="small block">虚线为上一{{chart.period}}收盘 {{chart.previous}} 元 · 本{{chart.period}}成交量 {{chart.volume}} 万股</text>
+      <view class="row ledger">
+        <text class="label">假设收盘 {{chart.close}} 元</text>
+        <text class="number {{chart.changeTone}}">{{chart.period}}涨跌 {{chart.change}}</text>
+      </view>
+      <slider min="{{chart.low}}" max="{{chart.high}}" step="1" value="{{chart.cents}}" activeColor="#285942" block-size="22"
+        aria-label="调整收盘价" bindchanging="moveClose" bindchange="moveClose" />
+      <text class="body-copy">{{chart.explanation}}</text>
+      <text wx:if="{{!chart.weekly}}" class="detail">{{chart.average}}</text>
+      <text class="detail">试着把收盘价拖到开盘价，看实体怎样缩成一条横线。只修改当前这根，切换时恢复示例。</text>
+      <button class="button light full" bindtap="resetBar">恢复这根 K 线</button>
     </view>
     <view wx:for="{{lesson.sections}}" wx:key="title" class="card">
       <view class="section-title">{{item.title}}</view><text class="body-copy">{{item.text}}</text>
@@ -33,7 +88,13 @@
         <text>{{item.title}}</text>
       </button>
     </view>
+    <view wx:if="{{endOfStage}}" class="card">
+      <view class="section-title">阶段练习 · {{stage.title}}</view>
+      <text class="body-copy">{{stage.practice}}</text>
+      <text wx:if="{{next}}" class="detail">下一阶段 · {{nextStageTitle}}</text>
+    </view>
     <button wx:if="{{next}}" class="button full" bindtap="next">下一课 · {{nextTitle}}</button>
     <button wx:else class="button full" bindtap="goPlan">用到我的资金规划</button>
+    <button class="link" bindtap="showMap">回到知识地图，查看本阶段进度 ›</button>
   </block>
 </view>

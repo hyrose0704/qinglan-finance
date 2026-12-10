@@ -41,6 +41,12 @@ export default function Research({ portfolio, profile, symbol, privacy }: {
         <a href={"#watchlist/" + selected}>关注或管理持仓 →</a>
       </section>
       {quote && <section className="panel"><MarketMethods item={item} day={quote.date} units={units} privacy={privacy} /></section>}
+      {item.kind === "stock" && <nav className="brief-source-links" aria-label="结合这只股票学习">
+        <a href="#learn/candle-basics">从 K 线读价格</a>
+        <a href="#learn/stock-statements">读懂三张报表</a>
+        <a href="#learn/stock-multiples">理解估值倍数</a>
+        <a href="#learn/stock-thesis">写下研究判断 →</a>
+      </nav>}
       <section className="panel" key={selected}>{item.kind === "stock" ?
         <StockValuation price={quote?.value ?? null} currency={item.currency} units={units} privacy={privacy} symbol={selected} />
         : item.kind === "index" ? <p>指数点位用于观察市场。要估算持仓影响，可切换到实际跟踪的基金，核对净值、费用和跟踪偏差。</p>

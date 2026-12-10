@@ -27,7 +27,8 @@ test("empty questions have no search results", () => {
 });
 
 test("research searches return the matching case and a primary reading link", () => {
-  for (const [query, expected] of [["苹果毛利率", "gross-margin"], ["PE", "peer-multiples"],
+  assert.ok(searchKnowledge("PE").some(row => row.lessonId === "peer-multiples"));
+  for (const [query, expected] of [["苹果毛利率", "gross-margin"], ["PE", "stock-multiples"],
     ["DCF 终值", "dcf-equity-bridge"], ["指数集中度", "index-lookthrough"], ["141.5%", "revenue-drivers"],
     ["实际购买力", "real-return"], ["债券久期", "bond-risk"]]) {
     const result = searchKnowledge(query)[0];
@@ -42,7 +43,7 @@ test("new tracks preserve existing quiz progress and every public lesson link re
   assert.equal(lessonFromHash("#access_token=example"), undefined);
   assert.equal(lessonFromHash("#learn/unknown"), undefined);
   assert.equal(new Set(LESSONS.map(lesson => lesson.id)).size, LESSONS.length);
-  assert.deepEqual(new Set(LESSONS.map(lesson => lesson.track)), new Set(["basics", "company", "valuation", "portfolio", "household", "behavior", "funds", "macro"]));
+  assert.deepEqual(new Set(LESSONS.map(lesson => lesson.track)), new Set(["basics", "stocks", "charts", "company", "valuation", "portfolio", "household", "behavior", "funds", "macro"]));
   for (const lesson of LESSONS) {
     assert.equal(lessonFromHash("#learn/" + lesson.id), lesson);
     assert.equal(readLearningProgress({ [lesson.id]: lesson.answer })[lesson.id], lesson.answer);

@@ -3,3 +3,45 @@
 .reading { border-top: 1rpx solid #e2ebe0; padding: 18rpx 0; font-size: 27rpx; }
 .reading .small { margin-bottom: 6rpx; }
 .button.full { text-align: left; padding: 20rpx 22rpx; }
+.map-return { margin: 0 0 18rpx; }
+.candles { display: flex; margin: 16rpx 0 10rpx; }
+.candles .column {
+  flex: 1;
+  min-width: 0;
+  padding: 6rpx 0;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.candles .chosen { background: #edf3e5; box-shadow: inset 0 -5rpx #254438; }
+.plot, .large-candle, .volume { position: relative; }
+.plot { height: 200rpx; }
+.wick, .body, .volume-bar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: currentColor;
+}
+.wick { width: 3rpx; }
+.body, .volume-bar { width: 62%; max-width: 48rpx; min-height: 4rpx; }
+.volume { height: 65rpx; margin: 12rpx 0 6rpx; border-top: 1rpx solid #dce5db; }
+.volume-bar { bottom: 0; opacity: .7; }
+.candle-detail {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  background: #f6f9f3;
+  padding: 20rpx;
+  margin: 18rpx 0 10rpx;
+  border-radius: 16rpx;
+}
+.large-candle { width: 30%; height: 310rpx; }
+.large-candle .wick { width: 5rpx; }
+.large-candle .body { width: 48%; max-width: 76rpx; }
+.previous-line { position: absolute; left: 0; right: 0; border-top: 1px dashed #526356; }
+.measure { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: 27rpx; line-height: 1.8; }
+.candle-lab .number { font-size: 27rpx; text-align: right; }
+@media (max-width: 359px) {
+  .screen .body-copy, .screen .label, .candle-lab .measure { font-size: 14px; }
+  .screen .detail, .screen .small { font-size: 13px; }
+}

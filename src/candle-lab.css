@@ -1,0 +1,52 @@
+.candle-lab {
+  --line: #d3e1d8;
+  margin: 24px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f7faf7;
+  padding: clamp(14px, 3vw, 26px);
+  color: #244934;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.candle-lab .candle-heading, .candle-buttons, .candle-tools, .candle-step {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.candle-heading, .candle-step, .candle-tools { justify-content: space-between; }
+.candle-lab .candle-heading h3 { margin: 0; font-size: 20px; }
+.candle-lab small { display: block; margin: 8px 0 15px; line-height: 1.75; color: #4b6355; }
+.candle-lab button {
+  font: inherit; font-size: 14px; color: #1e5c41; background: white;
+  border: 1px solid #b9cfc1; border-radius: 8px; padding: 9px 12px; cursor: pointer;
+}
+.candle-lab button:disabled { opacity: .5; cursor: default; }
+.candle-lab button:focus-visible { outline: 3px solid #976227; outline-offset: 2px; }
+.candle-buttons button[aria-pressed=true] { background: #225940; color: white; border-color: #225940; }
+.candle-anatomy {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  align-items: center; gap: 20px; margin: 14px 0;
+}
+.candle-anatomy svg, .candle-chart svg { display: block; width: 100%; background: white; border-radius: 10px; }
+.candle-anatomy svg { max-width: 390px; margin: auto; }
+.candle-explain strong { font-size: 18px; }
+.candle-lab p { margin: 10px 0; font-size: 15px; line-height: 1.8; color: #365644; }
+.candle-explain dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; line-height: 1.8; margin: 10px 0; }
+.candle-explain dd { margin: 0; }
+.candle-lab .close-slider { display: block; margin-top: 14px; }
+.close-slider strong { float: right; }
+.candle-lab input[type=range] { display: block; width: 100%; height: 34px; margin: 6px 0; padding: 0; accent-color: #225940; cursor: pointer; }
+.candle-lab details { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+.candle-lab summary { cursor: pointer; font-weight: 600; line-height: 1.7; }
+.candle-chart { position: relative; margin: 16px 0; }
+.candle-chart text { font-size: 19px; fill: #405848; }
+.candle-targets { position: absolute; inset: 0 2.08% 0 9.72%; display: flex; }
+.candle-lab .candle-targets button { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0; }
+.candle-targets button:hover { box-shadow: inset 0 0 0 1px #6a9d80; }
+@media(max-width:1150px) { .candle-anatomy { grid-template-columns: minmax(0,1fr); gap: 14px; } }
+@media(max-width:600px) {
+  .candle-lab { margin-inline: -7px; }
+  .candle-lab button { padding: 10px 8px; }
+  .candle-chart { margin-inline: -8px; }
+  .candle-chart text { font-size: 22px; }
+  .candle-step strong { order: -1; width: 100%; }
+}

@@ -19,3 +19,24 @@
 .clear-search { margin: 0; padding: 8rpx 14rpx; background: #f1f5ee; font-size: 26rpx; line-height: 1.6; color: #254438; }
 .excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .full-link { padding: 7rpx 0; }
+.shortcuts { margin-bottom: 20rpx; }
+.shortcuts .button { flex: 1; }
+.stage-heading {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  white-space: normal;
+  background: transparent;
+  color: #285942;
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+.progress-row { margin-top: 14rpx; }
+.progress { height: 10rpx; background: #e4ece2; border-radius: 6rpx; overflow: hidden; }
+.progress view { height: 100%; background: #36755a; }
+.hero .hero-button { text-align: left; }
+@media (max-width: 359px) {
+  .screen .full-link, .screen .label, .screen .input { font-size: 14px; }
+  .screen .detail, .screen .small, .screen .segment, .screen .button { font-size: 13px; }
+}

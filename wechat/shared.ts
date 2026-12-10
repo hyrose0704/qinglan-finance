@@ -2,6 +2,8 @@ export { calculate, EMPTY_PROFILE, quoteFresh, RISK_MIX } from "../lib/finance.t
 export { buildLearningPlan, readPreferences, LEARNING_SHOCKS, compoundScenario, qdiiScenario, recoveryReturn } from "../lib/allocation.ts";
 export { EQUITY_CASE, compareEquityScenarios } from "../lib/equity-scenarios.ts";
 export { LESSONS, TRACKS, levelOf, readLearningProgress } from "../lib/curriculum.ts";
+export { stages, stageProgress, studyProgress } from "../lib/study-map.ts";
+export { bars, firstPrevious, describeCandle, aggregateCandles, averageClose } from "../lib/candles.ts";
 export { searchKnowledge } from "../lib/knowledge-search.ts";
 export { briefHoldingsImpact } from "../lib/brief-holdings.ts";
 export { briefInsights } from "../lib/brief-insights.ts";

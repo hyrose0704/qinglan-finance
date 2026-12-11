@@ -1,5 +1,6 @@
+import { readPolicySnapshot } from "../lib/policy.ts";
 import { readFileSync, writeFileSync } from "node:fs";
-import { BRIEF_SOURCES, morningWindow, parseMorningFeed, buildMorningEdition, readBriefArchive, mergeBriefArchives, reconcileNasdaq, supplementPastNavs } from "../lib/morning-brief.ts";
+import { BRIEF_SOURCES, morningWindow, parseMorningFeed, buildMorningEdition, readBriefArchive, mergeBriefArchives, reconcileNasdaq, supplementPastNavs, supplementOfficialCpi } from "../lib/morning-brief.ts";
 import { readDomesticGold, parseSgeDaily, shiftDay, SGE_DAILY_URL } from "../lib/domestic-gold.ts";
 import { FUND_DISCLOSURE_URL, FUND_HISTORY_URL, EASTMONEY_FUND_URL, parseWanjiaHistory, parseEastmoneyNavHistory } from "../lib/brief-prices.ts";
 import { NASDAQ_SOURCE, parseKline } from "../lib/market.ts";
@@ -45,12 +46,13 @@ if (refreshIssue) {
   const history = id => `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${id}&klt=101&fqt=0&lmt=15&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55`;
   const sge = end => `${SGE_DAILY_URL}?start_date=${start}&end_date=${end}`;
   const results = await Promise.allSettled([
-    ...BRIEF_SOURCES.map(source => get(source.feed, true)), get(history("122.XAU")), get(history("100.UDI")),
+    ...BRIEF_SOURCES.map(source => source.id === "cpi" ? Promise.resolve(null) : get(source.feed, true)), get(history("122.XAU")), get(history("100.UDI")),
     get(sge(window.reviewDate), true), get(sge(shiftDay(window.reviewDate, -1)), true),
   ]);
   const value = index => results[index].status === "fulfilled" ? results[index].value : null;
   const news = BRIEF_SOURCES.flatMap((source, index) => parseMorningFeed(value(index) || "", source.id, now));
   const sources = BRIEF_SOURCES.map((source, index) => {
+    if (source.id === "cpi" && old?.officialCpi) return old.sources.find(row => row.id === "cpi") || { id: source.id, status: "unavailable", checkedAt: null, count: 0 };
     const fetched = results[index].status === "fulfilled" && /<rss\b|<channel\b/i.test(value(index));
     return { id: source.id, status: fetched ? "fetched" : "unavailable", checkedAt: fetched ? new Date(now).toISOString() : null,
       count: news.filter(item => item.sourceId === source.id).length };
@@ -69,7 +71,12 @@ if (refreshIssue) {
 }
 const navs = await navRequest;
 const checkedAt = Date.now();
-const supplemented = supplementPastNavs(archive, navs.rows, checkedAt, navs.provider);
+let cpi;
+try {
+  // update-policy runs first in Pages; reuse the verified official link for both surfaces.
+  cpi = readPolicySnapshot(JSON.parse(readFileSync("public/policy.json", "utf8")), checkedAt)?.sources.find(row => row.id === "cpi");
+} catch { /* Keep prior issue and its official supplement if present. */ }
+const supplemented = supplementOfficialCpi(supplementPastNavs(archive, navs.rows, checkedAt, navs.provider), cpi, checkedAt);
 const checked = readBriefArchive(supplemented, checkedAt);
 if (!checked?.editions.length || checked.editions.length !== archive.editions.length) throw Error("Morning brief validation failed; no report was written.");
 writeFileSync("public/brief.json", JSON.stringify(checked));

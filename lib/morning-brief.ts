@@ -1,3 +1,5 @@
+import { isBlsCpiArchive } from "./bls-cpi.ts";
+import type { PolicyItem, PolicySource } from "./policy.ts";
 import { beijingDay, shiftDay, type DomesticGold, type DomesticGoldDay } from "./domestic-gold.ts";
 import { NASDAQ_SOURCE_URL, type Point } from "./market.ts";
 import { NDX_URL } from "./ndx.ts";
@@ -22,6 +24,7 @@ export interface BriefMovement {
 export interface BriefAnalysis { title: string; text: string; references: string[] }
 export interface MorningEdition {
   date: string; reviewDate: string; cutoff: string; generatedAt: string; updatedAt?: string; status: "ready" | "partial";
+  officialCpi?: PolicyItem;
   overview: string; movements: BriefMovement[]; news: BriefNews[]; analysis: BriefAnalysis[]; gaps: string[]; sources: BriefSource[];
 }
 export interface BriefArchive { version: 1; editions: MorningEdition[] }
@@ -170,7 +173,7 @@ export function buildMorningEdition(input: { now: number; observedAt?: number; d
   const news = [...originalNews, ...additional].slice(0, 6);
   return summarizeEdition({ date: window.date, reviewDate: window.reviewDate, cutoff: window.cutoff,
     generatedAt: sameIssue?.generatedAt || observedAt, ...(sameIssue ? { updatedAt: observedAt } : {}),
-    movements, news, sources: input.sources });
+    movements, news, sources: input.sources, ...(sameIssue?.officialCpi ? { officialCpi: sameIssue.officialCpi } : {}) });
 }
 
 function summarizeEdition(edition: Omit<MorningEdition, "status" | "overview" | "analysis" | "gaps">): MorningEdition {
@@ -242,6 +245,7 @@ export function readBriefArchive(value: unknown, now: number): BriefArchive | nu
       && (m.id === "fund" ? (m.url === FUND_DISCLOSURE_URL || m.url === EASTMONEY_FUND_URL) && m.unit === "元/份"
         : m.id === "nasdaq" ? m.unit === "点" && archivedNasdaqUrls.includes(m.url)
         : m.id === "domestic" ? trustedUrl(m.url, "www.sge.com.cn") && m.unit === "元/克" : trustedUrl(m.url, "quote.eastmoney.com")))) return false;
+    if (row.officialCpi !== undefined && !eligibleCpi(row.officialCpi, row, now)) return false;
     if (!Array.isArray(row.news) || row.news.length > 6 || !row.news.every(n => {
       const source = BRIEF_SOURCES.find(s => s.id === n.sourceId), time = Date.parse(n.publishedAt);
       return source && short(n.title, 260) && short(n.note, 800) && trustedUrl(n.url, source.host) && Number.isFinite(time)
@@ -275,7 +279,8 @@ export function mergeBriefArchives(archives: (BriefArchive | null)[]): BriefArch
       candidate.value === current.value && candidate.previousValue !== undefined && current.comparisonNote === MISSING_NAV_COMPARISON);
     const merged = restore ? withFundMovement(latest, candidate) : latest;
     const index = other.movements.find(m => m.id === "nasdaq")!;
-    days.set(edition.date, withNasdaq(merged, index));
+    const result = withNasdaq(merged, index);
+    days.set(edition.date, !result.officialCpi && other.officialCpi ? attachCpi(result, other.officialCpi, other.sources.find(s => s.id === "cpi")) : result);
   }
   return { version: 1, editions: [...days.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7) };
 }
@@ -301,4 +306,40 @@ export function supplementPastNavs(archive: BriefArchive, navs: NavObservation[]
     return { ...withFundMovement(edition, move), updatedAt: stamp };
   });
   return { version: 1, editions };
+}
+
+
+function eligibleCpi(item: PolicyItem, edition: MorningEdition, now: number): boolean {
+  if (!item || !isBlsCpiArchive(item.url) || !short(item.title, 260)) return false;
+  const time = Date.parse(item.publishedAt);
+  return time >= Date.parse(`${edition.reviewDate}T00:00:00+08:00`) && time <= Date.parse(edition.cutoff) && time <= now;
+}
+
+function attachCpi(edition: MorningEdition, item: PolicyItem, source?: BriefSource, stamp?: string): MorningEdition {
+  const sources = source ? [...edition.sources.filter(row => row.id !== "cpi"), source] : edition.sources;
+  const gaps = edition.gaps.filter(text => !text.startsWith("美国劳工统计局 · CPI未成功采集"));
+  const updatedAt = [edition.updatedAt, stamp].filter(Boolean).sort().at(-1);
+  return { ...edition, officialCpi: item, sources, gaps, status: gaps.length ? "partial" : "ready", ...(updatedAt ? { updatedAt } : {}) };
+}
+
+// A verified official release is independent of the six archived headlines and market completeness.
+export function supplementOfficialCpi(archive: BriefArchive, source: PolicySource | undefined, now: number): BriefArchive {
+  if (source?.id !== "cpi" || !source.item || !source.checkedAt || source.status === "unavailable") return archive;
+  const stamp = new Date(now).toISOString();
+  const current = morningWindow(now).date;
+  const editions = archive.editions.map((edition): MorningEdition => {
+    const item = source.item!;
+    const candidate = eligibleCpi(item, edition, now);
+    const known = edition.officialCpi;
+    const same = known?.url === item.url && known.publishedAt === item.publishedAt;
+    const health: BriefSource = { id: "cpi", status: "fetched", checkedAt: source.checkedAt, count: candidate ? 1 : 0 };
+    if (candidate && !same && (!known || item.publishedAt >= known.publishedAt)) return attachCpi(edition, item, health, stamp);
+    // Do not rewrite an archived issue or mark an out-of-window cached release as current coverage.
+    if (known || edition.date !== current || source.status !== "fetched") return edition;
+    if (edition.sources.some(row => row.id === "cpi" && row.status === "fetched" && row.count === 0)) return edition;
+    const gaps = edition.gaps.filter(text => !text.startsWith("美国劳工统计局 · CPI未成功采集"));
+    return { ...edition, sources: [...edition.sources.filter(row => row.id !== "cpi"), health],
+      gaps, status: gaps.length ? "partial" : "ready", updatedAt: stamp };
+  });
+  return { ...archive, editions };
 }

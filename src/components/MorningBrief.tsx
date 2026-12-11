@@ -136,6 +136,9 @@ export function MorningBrief({ portfolio, china, market, profile, privacy, loadi
       {expanded && <div id="morning-details" className="morning-details">
         <div className="morning-news"><h3>本期新闻</h3>
           {!edition.news.length && <p className="morning-help">截至本期新闻截止时间，未取得可核对的相关报道。</p>}
+          {edition.officialCpi && !edition.news.some(item => item.url === edition.officialCpi?.url) && <article>
+            <div className="morning-news-meta"><span>官方发布</span><span>美国劳工统计局 · {clock(edition.officialCpi.publishedAt)}（北京）</span></div>
+            <a href={edition.officialCpi.url} target="_blank" rel="noreferrer">美国 CPI 官方原文 ↗</a></article>}
           {edition.news.map(item => <article key={item.url}><div className="morning-news-meta"><span>{item.period === "overnight" ? "隔夜" : "前一日"}</span><span>{BRIEF_SOURCES.find(source => source.id === item.sourceId)?.name} · {clock(item.publishedAt)}（北京）</span></div>
             <p>{item.note}</p><a href={item.url} target="_blank" rel="noreferrer">{item.title} ↗</a></article>)}</div>
         <div className="brief-global"><h3>国际市场对照</h3>

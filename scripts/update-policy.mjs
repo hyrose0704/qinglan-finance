@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { POLICY_SOURCES, parsePolicyFeed, readPolicySnapshot } from "../lib/policy.ts";
 
+import { cpiArchiveLinks, parseBlsCpiRelease } from "../lib/bls-cpi.ts";
+
 const now = Date.now();
 let previous = null;
 try { previous = readPolicySnapshot(JSON.parse(readFileSync("public/policy.json", "utf8")), now); } catch {}
@@ -22,7 +24,16 @@ const results = await Promise.allSettled(POLICY_SOURCES.map(async spec => {
     signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) throw Error(`HTTP ${response.status}`);
-  const item = parsePolicyFeed(await response.text(), spec.host, now);
+  const xml = await response.text();
+  let item;
+  if (spec.id === "cpi") {
+    // Verify the actual publication time on the immutable official page, not the feed's entry timestamp.
+    const url = cpiArchiveLinks(xml)[0];
+    if (url) {
+      const archive = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(10000) });
+      if (archive.ok) item = parseBlsCpiRelease(await archive.text(), url, now);
+    }
+  } else item = parsePolicyFeed(xml, spec.host, now);
   if (!item) throw Error("No dated official release found");
   return { id: spec.id, status: "fetched", checkedAt: new Date(now).toISOString(), item };
 }));

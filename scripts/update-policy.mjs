@@ -18,30 +18,46 @@ try {
   }
 } catch {}
 
-const results = await Promise.allSettled(POLICY_SOURCES.map(async spec => {
-  const response = await fetch(spec.feedUrl, {
-    headers: { "User-Agent": "QinglanFinance/1.0 (public RSS reader)", Accept: "application/rss+xml, application/xml, text/xml" },
-    signal: AbortSignal.timeout(10000),
+async function fetchText(url, accept, redirect = "error") {
+  const response = await fetch(url, {
+    headers: { "User-Agent": "QinglanFinance/1.0 (public RSS reader)", Accept: accept },
+    redirect, signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) throw Error(`HTTP ${response.status}`);
-  const xml = await response.text();
-  let item;
-  if (spec.id === "cpi") {
-    // Verify the actual publication time on the immutable official page, not the feed's entry timestamp.
-    const url = cpiArchiveLinks(xml)[0];
-    if (url) {
-      const archive = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(10000) });
-      if (archive.ok) item = parseBlsCpiRelease(await archive.text(), url, now);
-    }
-  } else item = parsePolicyFeed(xml, spec.host, now);
+  return response.text();
+}
+const xmlType = "application/rss+xml, application/xml, text/xml";
+
+async function collectCpi(feedUrl) {
+  try {
+    const url = cpiArchiveLinks(await fetchText(feedUrl, xmlType))[0];
+    if (!url) throw Error("no official archive link in feed");
+    const item = parseBlsCpiRelease(await fetchText(url, "text/html"), url, now);
+    if (item) return item;
+    throw Error("archive missing a valid release time");
+  } catch (error) {
+    console.warn(`cpi feed/archive: ${error.message}; checking the official current release page.`);
+  }
+  const item = parseBlsCpiRelease(await fetchText("https://www.bls.gov/news.release/cpi.htm", "text/html"), null, now);
+  if (!item) throw Error("current release page missing a valid release time");
+  return item;
+}
+
+const results = await Promise.allSettled(POLICY_SOURCES.map(async spec => {
+  const item = spec.id === "cpi" ? await collectCpi(spec.feedUrl)
+    : parsePolicyFeed(await fetchText(spec.feedUrl, xmlType, "follow"), spec.host, now);
   if (!item) throw Error("No dated official release found");
+  const old = previous?.sources.find(source => source.id === spec.id);
+  if (spec.id === "cpi" && old?.item && Date.parse(old.item.publishedAt) > Date.parse(item.publishedAt)) {
+    return { ...old, status: "cached" };
+  }
   return { id: spec.id, status: "fetched", checkedAt: new Date(now).toISOString(), item };
 }));
 const sources = POLICY_SOURCES.map((spec, index) => {
   const result = results[index];
   if (result.status === "fulfilled") return result.value;
   const old = previous?.sources.find(source => source.id === spec.id);
-  console.warn(`${spec.id}: collection unavailable; retaining dated data if available.`);
+  console.warn(`${spec.id}: collection unavailable (${result.reason?.message || "unknown error"}); retaining dated data if available.`);
   return { id: spec.id, status: old?.item ? "cached" : "unavailable", checkedAt: old?.checkedAt || null, item: old?.item || null };
 });
 writeFileSync("public/policy.json", JSON.stringify({ generatedAt: new Date(now).toISOString(), sources }));

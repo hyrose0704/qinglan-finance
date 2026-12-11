@@ -20,9 +20,9 @@ export function cpiArchiveLinks(xml: string): string[] {
   return [...new Set(links)].sort((a, b) => day(b).localeCompare(day(a)));
 }
 
-export function parseBlsCpiRelease(html: string, url: string, now: number) {
-  const archive = archivePattern.exec(url);
-  if (!archive || !Number.isFinite(now) || html.length > 3000000) return null;
+export function parseBlsCpiRelease(html: string, url: string | null, now: number) {
+  const archive = url && archivePattern.exec(url);
+  if (url && !archive || !Number.isFinite(now) || html.length > 3000000) return null;
   const header = html.slice(0, 100000);
   const title = /<title>\s*(Consumer Price Index News Release[^<]{0,180})<\/title>/i.exec(header)?.[1].replace(/\s+/g, " ").trim();
   const release = /transmission of material in this release is embargoed until\s+(\d{1,2}):(\d{2})\s+(a\.m\.|p\.m\.)\s+\(ET\)\s+\w+,\s+(\w+)\s+(\d{1,2}),\s+(\d{4})/i.exec(header);
@@ -30,8 +30,8 @@ export function parseBlsCpiRelease(html: string, url: string, now: number) {
   const [, h, min, meridiem, monthName, day, year] = release;
   const month = months.findIndex(m => m.toLowerCase() === monthName.toLowerCase()) + 1;
   const hour = Number(h) % 12 + (meridiem.toLowerCase() === "p.m." ? 12 : 0);
-  if (!month || Number(h) < 1 || Number(h) > 12 || Number(min) > 59 || Number(day) !== Number(archive[2]) ||
-      month !== Number(archive[1]) || year !== archive[3]) return null;
+  if (!month || Number(h) < 1 || Number(h) > 12 || Number(min) > 59 || (archive && (Number(day) !== Number(archive[2]) ||
+      month !== Number(archive[1]) || year !== archive[3]))) return null;
   const local = Date.UTC(Number(year), month - 1, Number(day), hour, Number(min));
   const eastern = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23",
@@ -41,5 +41,7 @@ export function parseBlsCpiRelease(html: string, url: string, now: number) {
     return parts.year === Number(year) && parts.month === month && parts.day === Number(day) && parts.hour === hour && parts.minute === Number(min);
   });
   if (candidates.length !== 1 || candidates[0] > now) return null;
-  return { title, url, publishedAt: new Date(candidates[0]).toISOString() };
+  // The current release page is mutable; always cite its corresponding dated archive.
+  const canonical = url || `https://www.bls.gov/news.release/archives/cpi_${String(month).padStart(2, "0")}${day.padStart(2, "0")}${year}.htm`;
+  return { title, url: canonical, publishedAt: new Date(candidates[0]).toISOString() };
 }

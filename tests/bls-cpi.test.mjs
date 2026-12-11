@@ -22,6 +22,7 @@ test("extract canonical CPI links from Atom even when the RSS endpoint date is e
   assert.deepEqual(cpiArchiveLinks(`<rss><channel><item><link>${url}</link></item></channel></rss>`), [url]);
   assert.deepEqual(cpiArchiveLinks("<!DOCTYPE feed>" + atom), []);
   assert.deepEqual(parseBlsCpiRelease(html, url, now), item);
+  assert.deepEqual(parseBlsCpiRelease(html, null, now), item);
   assert.equal(parseBlsCpiRelease(html, url, Date.parse("2026-12-10T13:29:59Z")), null);
   assert.equal(parseBlsCpiRelease(html, oldUrl, now), null);
   assert.equal(parseBlsCpiRelease("<html>Service error</html>", url, now), null);

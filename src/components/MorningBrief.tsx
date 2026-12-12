@@ -116,7 +116,7 @@ export function MorningBrief({ portfolio, china, market, profile, privacy, loadi
       </div>
       <BriefHoldingsImpact profile={profile} edition={edition} privacy={privacy} loadingProfile={loadingProfile} editProfile={editProfile} />
       <Suspense fallback={<p className="morning-help">正在计算持仓与市场变化…</p>}>
-        <BriefAnalysis key={edition.date} edition={edition} portfolio={portfolio} market={market} securityNews={news.snapshot}
+        <BriefAnalysis key={edition.date} edition={edition} editions={archive!.editions} portfolio={portfolio} market={market} securityNews={news.snapshot}
           profile={loadingProfile || privacy ? null : profile} latest={edition.date === archive?.editions[0]?.date}/>
       </Suspense>
       <PortfolioBrief key={edition.date} portfolio={portfolio} profile={profile} edition={edition} privacy={privacy} loadingProfile={loadingProfile} news={news} />

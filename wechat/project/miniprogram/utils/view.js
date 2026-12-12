@@ -85,7 +85,7 @@ function insightRows(edition, profile, privacy, info) {
   const visible = privacy ? EMPTY_PROFILE : profile;
   const positions = visible.positions || [];
   const prices = positions.length ? positionPrices(info, positions) : { items: new Map(), directory: new Map() };
-  const insights = briefInsights(visible, edition, prices.items, prices.directory, info.fx || null)
+  const insights = briefInsights(visible, edition, prices.items, prices.directory, info.fx || null, info.brief?.editions)
     .filter(item => !privacy || !item.private);
   const readings = matchBriefReadings(info.readings || null, edition, insights);
   return insights.map((item, index) => {

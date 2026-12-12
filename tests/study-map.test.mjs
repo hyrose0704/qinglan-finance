@@ -21,7 +21,7 @@ test("the learning sequence covers every lesson once and previous answers skip o
 });
 
 test("beginner searches lead to the right entry and MACD does not match MacDonald", () => {
-  for (const [query, id] of [["股票入门","stock-ownership"], ["Ｋ 线怎么看","candle-basics"],
+  for (const [query, id] of [["股票入门","stock-ownership"], ["最大回撤","peak-drawdown"], ["三季报","quarterly-periods"], ["Ｋ 线怎么看","candle-basics"],
     ["换手率","volume-turnover"], ["上影线","candle-shadows"], ["三张报表","stock-statements"]]) {
     assert.equal(searchKnowledge(query)[0].lessonId, id, query);
   }

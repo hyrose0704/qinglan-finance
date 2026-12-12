@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { goalFunding, safetyMargin, signalEvidence, withdrawalPath } from "@/lib/lesson-experiments";
+import { DrawdownExercise } from "./DrawdownExercise";
 import "../lesson-experiment.css";
 
 const format = (n: number, digits = 2) => n.toLocaleString("zh-CN", { maximumFractionDigits: digits });
@@ -119,6 +120,7 @@ function Exercise({ lesson }: { lesson: Experiment }) {
 }
 
 export function LessonExperiment({ id }: { id: string }) {
+  if (id === "peak-drawdown") return <DrawdownExercise />;
   const lesson = experiments.get(id);
   return lesson ? <Exercise key={id} lesson={lesson} /> : null;
 }

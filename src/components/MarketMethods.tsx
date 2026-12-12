@@ -49,6 +49,7 @@ export default function MarketMethods({ item, day, units, privacy }: Props) {
           <div><dt>年化历史波动率</dt><dd>{data.annual === null ? "待补" : percent(data.annual)}</dd></div>
         </dl>
         {data.drawdown.worst > 0 && <p>最大回撤发生在 {data.drawdown.peak.date} 的 {price(data.drawdown.peak.price)} 到 {data.drawdown.trough.date} 的 {price(data.drawdown.trough.price)} 之间。</p>}
+        <a href="#learn/peak-drawdown">用六个收盘价练习找峰和谷 →</a>
       </>}
       {data.short !== null && <p>5 期均线 {price(data.short)}{data.long === null ? "，20 期均线待补。" : "，20 期均线 " + price(data.long) + "。" + signal(data.last.price, data.short, data.long)}</p>}
       {data.annual === null && <p>{data.sparse ? "记录过于稀疏，暂停按日折算波动。" : "年化波动与情景测算需连续 20 期涨跌，目前还差 " + (20 - data.count) + " 期。只提供昨收参考值时，无法确认连续日期。"}</p>}

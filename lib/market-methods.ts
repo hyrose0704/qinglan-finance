@@ -28,6 +28,21 @@ function sampleDeviation(values: number[]) {
   return Math.sqrt(values.reduce((sum, x) => sum + (x - mean) ** 2, 0) / (values.length - 1));
 }
 
+export function peakDrawdown(points: { date: string; price: number }[]) {
+  if (points.length < 2) return null;
+  let high = points[0], peak = high, trough = high, worst = 0;
+  for (const point of points.slice(1)) {
+    if (point.price >= high.price) high = point;
+    const loss = 1 - point.price / high.price;
+    if (loss > worst) {
+      worst = loss;
+      peak = high;
+      trough = point;
+    }
+  }
+  return { worst, peak, trough, current: 1 - points[points.length - 1].price / high.price };
+}
+
 export function marketMethods(item: Security, day: string, units: number) {
   const points = observations(item, day);
   const last = points.at(-1);
@@ -36,18 +51,9 @@ export function marketMethods(item: Security, day: string, units: number) {
   const stale = last.date !== day;
   const average = (n: number) => points.length >= n
     ? points.slice(-n).reduce((sum, p) => sum + p.price, 0) / n : null;
-  let high = first, peak = first, trough = first, worst = 0;
   const returns: number[] = [];
   for (let i = 1; i < points.length; i++) {
-    const point = points[i];
-    returns.push(Math.log(point.price) - Math.log(points[i - 1].price));
-    if (point.price >= high.price) high = point;
-    const loss = 1 - point.price / high.price;
-    if (loss > worst) {
-      worst = loss;
-      peak = high;
-      trough = point;
-    }
+    returns.push(Math.log(points[i].price) - Math.log(points[i - 1].price));
   }
   // Thinly disclosed or weekly series cannot safely be annualized as daily observations.
   const sparse = count === windowSize && Date.parse(last.date) - Date.parse(first.date) > 45 * dayMs;
@@ -63,7 +69,7 @@ export function marketMethods(item: Security, day: string, units: number) {
   return {
     first, last, count, stale, sparse, scenarios,
     interval: count ? last.price / first.price - 1 : null,
-    drawdown: count ? { worst, peak, trough, current: 1 - last.price / high.price } : null,
+    drawdown: peakDrawdown(points),
     annual: sigma === null ? null : sigma * Math.sqrt(252),
     short: average(5), long: average(20),
   };

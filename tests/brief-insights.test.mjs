@@ -28,6 +28,49 @@ const profile = {
 const empty = new Map();
 const publicCards = cards => cards.filter(card => !card.private);
 
+function navEdition(date, reviewDate, previousDate, previousValue, value, collectedAt = date + "T08:45:00+08:00") {
+  return { date, reviewDate, cutoff: date + "T09:00:00+08:00", movements: [
+    { ...move("fund", "元/份", previousValue, value), date: reviewDate, previousDate, collectedAt, source: "单位净值" },
+  ] };
+}
+
+const navDays = [
+  navEdition("2026-12-05", "2026-12-04", "2026-12-03", 1, 1.2),
+  navEdition("2026-12-08", "2026-12-07", "2026-12-04", 1.2, 0.9),
+  navEdition("2026-12-09", "2026-12-08", "2026-12-07", 0.9, 1.08),
+  navEdition("2026-12-10", "2026-12-09", "2026-12-08", 1.08, 0.2),
+];
+function navCard(editions, profile = EMPTY_PROFILE) {
+  return briefInsights(profile, editions[2], empty, empty, null, editions).find(card => card.lessonId === "peak-drawdown");
+}
+
+test("fund drawdown links only known NAVs, separates the trough and latest, and scales only explicitly saved units", () => {
+  const card = navCard(navDays);
+  assert.equal(card.private, false);
+  assert.match(card.observation, /12-03 至 2026-12-08.*4 个净值日.*25\.00%/);
+  assert.match(card.reason, /12-04.*1\.2000.*12-07.*0\.9000.*33\.33%.*10\.00%/);
+  assert.equal(card.sources.length, 1);
+  assert.doesNotMatch(card.reason, /持有/);
+  const personal = navCard(navDays, profile);
+  assert.equal(personal.private, true);
+  assert.match(personal.reason, /当前填写的 1000 份.*300\.00 元.*交易流水/);
+  assert.equal(navCard(navDays, { ...profile, filledFields: [] }).private, false);
+  assert.match(navCard(navDays, { ...profile, mode: "demo" }).reason, /演示档案/);
+});
+
+test("fund drawdown respects the issue cutoff, conflicts and adjustments", () => {
+  const [first, second, third, future] = navDays;
+  const revised = (issue, fields) => ({ ...issue, movements: [{ ...issue.movements[0], ...fields }] });
+  const late = revised(third, { collectedAt: third.date + "T09:00:01+08:00" });
+  assert.match(navCard([first, second, late, future]).observation, /至 2026-12-07.*3 个净值日.*止于 2026-12-07/);
+  assert.match(navCard([first, second, revised(third, { collectedAt: undefined }), future]).observation, /止于 2026-12-07/);
+  for (const fields of [{ previousValue: 0.92 }, { comparisonNote: "待核对分红" }, { previousDate: undefined }]) {
+    const card = navCard([first, second, revised(third, fields), future], profile);
+    assert.match(card.observation, /暂缓计算/);
+    assert.equal(card.private, false);
+  }
+});
+
 test("gold and fund currency bridges reconcile to dated changes, with private amounts isolated", () => {
   const cards = briefInsights(profile, edition, empty, empty, fx);
   const market = briefInsights(EMPTY_PROFILE, edition, empty, empty, fx);

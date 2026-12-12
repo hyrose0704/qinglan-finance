@@ -16,6 +16,7 @@ import "../brief-analysis.css";
 
 interface Props {
   edition: MorningEdition;
+  editions: MorningEdition[];
   profile: Profile | null;
   portfolio: Portfolio;
   market: Market | null;
@@ -74,11 +75,11 @@ function LaterQuotes({ edition, profile, market, portfolio }: Props) {
 }
 
 export default function BriefAnalysis(props: Props) {
-  const { edition, profile, portfolio, latest, securityNews } = props;
+  const { edition, editions, profile, portfolio, latest, securityNews } = props;
   const { items, directory, fx } = portfolio;
   const { snapshot, error } = useMarketSnapshot("readings.json", readReadings);
-  const cards = useMemo(() => briefInsights(profile || EMPTY_PROFILE, edition, items, directory, fx)
-    .filter(card => !card.private || profile), [profile, edition, items, directory, fx]);
+  const cards = useMemo(() => briefInsights(profile || EMPTY_PROFILE, edition, items, directory, fx, editions)
+    .filter(card => !card.private || profile), [profile, edition, editions, items, directory, fx]);
   const news = interpretMorningEdition(edition);
   const matched = matchBriefReadings(snapshot, edition, cards);
   const personal = cards.filter(card => card.private);

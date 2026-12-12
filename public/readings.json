@@ -1,7 +1,52 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-09T01:23:27.670Z",
+  "checkedAt": "2026-12-12T02:00:31.164Z",
   "items": [
+    {
+      "source": "美联储研究札记",
+      "title": "Slipping Through the Cracks: How Much Do Higher Refined Product Prices Add to Core Inflation?",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/slipping-through-the-cracks-how-much-do-higher-refined-product-prices-add-to-core-inflation-20261211.html",
+      "publishedAt": "2026-12-11T18:00:00.000Z",
+      "firstSeenAt": "2026-12-12T02:00:30.099Z",
+      "lessonId": "inflation-base",
+      "guide": "把同比拆成当月变化和去年基数，再核对核心分项。判断利率影响时，另看公告前预期与公告后债券收益率。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "Consumer Sentiment Still Matters: How Consumers Responded to the 2025 Tariffs",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/consumer-sentiment-still-matters-how-consumers-responded-to-the-2025-tariffs-20261211.html",
+      "publishedAt": "2026-12-11T18:00:00.000Z",
+      "firstSeenAt": "2026-12-12T02:00:30.099Z",
+      "lessonId": "revenue-drivers",
+      "guide": "先定位受影响的行业和地区，再拆销量、售价与汇率。用公司分部收入估计敞口，下一次财报核对订单和收入兑现情况。"
+    },
+    {
+      "source": "美联储研究札记",
+      "title": "Residual Seasonality in Core Consumer Price Inflation: An Update",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/residual-seasonality-in-core-consumer-price-inflation-an-update-20261211.html",
+      "publishedAt": "2026-12-11T18:00:00.000Z",
+      "firstSeenAt": "2026-12-12T02:00:30.099Z",
+      "lessonId": "inflation-base",
+      "guide": "把同比拆成当月变化和去年基数，再核对核心分项。判断利率影响时，另看公告前预期与公告后债券收益率。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局城市司首席统计师董莉娟解读2026年11月份CPI和PPI数据",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202612/t20261209_1966047.html",
+      "publishedAt": "2026-12-09T15:59:59.999Z",
+      "firstSeenAt": "2026-12-10T03:09:42.239Z",
+      "lessonId": "inflation-base",
+      "guide": "把同比拆成当月变化和去年基数，再核对核心分项。判断利率影响时，另看公告前预期与公告后债券收益率。"
+    },
+    {
+      "source": "欧洲央行",
+      "title": "Financing gaps, investment, and monetary policy transmission: evidence from a new euro-area index",
+      "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3318~c6ea1cc5c9.en.pdf",
+      "publishedAt": "2026-12-09T10:00:00.000Z",
+      "firstSeenAt": "2026-12-10T03:09:39.676Z",
+      "lessonId": "policy-surprise",
+      "guide": "记下决策前市场预期、实际政策和后续指引，按公布时间对齐短端利率与持仓行情。若价格提前变动，检查预期是否早已调整。"
+    },
     {
       "source": "欧洲央行",
       "title": "When the unthinkable happens : perceptions of monetary policy in tail events",
@@ -628,27 +673,27 @@
     {
       "source": "中国人民银行",
       "status": "ok",
-      "lastSuccessAt": "2026-12-09T01:23:27.670Z"
+      "lastSuccessAt": "2026-12-12T02:00:31.164Z"
     },
     {
       "source": "国家统计局",
       "status": "ok",
-      "lastSuccessAt": "2026-12-09T01:23:27.670Z"
+      "lastSuccessAt": "2026-12-12T02:00:31.164Z"
     },
     {
       "source": "国际清算银行",
       "status": "ok",
-      "lastSuccessAt": "2026-12-09T01:23:27.670Z"
+      "lastSuccessAt": "2026-12-12T02:00:31.164Z"
     },
     {
       "source": "美联储研究札记",
       "status": "ok",
-      "lastSuccessAt": "2026-12-09T01:23:27.670Z"
+      "lastSuccessAt": "2026-12-12T02:00:31.164Z"
     },
     {
       "source": "欧洲央行",
       "status": "ok",
-      "lastSuccessAt": "2026-12-09T01:23:27.670Z"
+      "lastSuccessAt": "2026-12-12T02:00:31.164Z"
     }
   ]
 }

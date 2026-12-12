@@ -16,8 +16,8 @@ export const stages = [
   {
     id: "read-chart", title: "从一根 K 线读到量价图",
     goal: "先分清开盘、最高、最低、收盘和昨收，再看日线怎样合成周线，成交量与换手率分别衡量什么。",
-    practice: "打开一只股票的日线，记下昨收和今天四个价格。独立判断阴阳和涨跌，算出实体与影线，再核对复权设置和成交量。",
-    ids: ["candle-basics", "candle-shadows", "candle-timeframes", "gaps-adjustment", "volume-turnover"],
+    practice: "打开一只股票的日线，记下昨收和今天四个价格。独立判断阴阳和涨跌，算出实体与影线，再核对复权设置和成交量。用五天收盘价标出先出现的峰和后续的谷，算出 100 股从峰到谷的市值变化。",
+    ids: ["candle-basics", "candle-shadows", "candle-timeframes", "gaps-adjustment", "volume-turnover", "peak-drawdown"],
   },
   {
     id: "test-chart", title: "检验趋势和技术指标",
@@ -28,8 +28,8 @@ export const stages = [
   {
     id: "business", title: "读懂公司如何赚钱",
     goal: "把客户、竞争、产品价格和成本连到三张报表，判断利润能否转成现金，以及再投入是否值得。",
-    practice: "选一家能讲清产品的公司，读最近两份年报。各用一句话解释收入、毛利率和经营现金流的变化，写下一个需要向同行求证的问题。",
-    ids: ["stock-business", "stock-statements", "revenue-drivers", "gross-margin", "cash-conversion", "fisher-customer-evidence", "buffett-owner-earnings", "incremental-return-reinvestment", "research-capitalization"],
+    practice: "选一家能讲清产品的公司，读年报、半年报和三季报。用同口径累计数还原第三季度，再各用一句话解释收入、毛利率和经营现金流的变化，写下一个需要向同行求证的问题。",
+    ids: ["stock-business", "stock-statements", "quarterly-periods", "revenue-drivers", "gross-margin", "cash-conversion", "fisher-customer-evidence", "buffett-owner-earnings", "incremental-return-reinvestment", "research-capitalization"],
   },
   {
     id: "value", title: "估算价值，读出市场预期",

@@ -5,8 +5,8 @@ export const byId = new Map(LESSONS.map(lesson => [lesson.id, lesson]));
 export const sourceCount = new Set(LESSONS.flatMap(lesson => readings(lesson).map(r => r.url.split("#")[0]))).size;
 
 export const paths = [
-  { title:"从零开始，怎样看懂股票交易和 K 线？", goal:"先弄懂股价、市值和交易，再动手读单根 K 线，最后把成交量和趋势放在一起检验。", ids:["stock-ownership","stock-market-cap","stock-orders","stock-a-share","candle-basics","candle-shadows","candle-timeframes","gaps-adjustment","volume-turnover","trend-levels","breakout-check"] },
-  { title:"第一次研究一家上市公司，从哪里下手？", goal:"从产品和客户读到报表，用估值和后续披露检验自己的判断。", ids:["stock-business","stock-statements","cash-conversion","stock-multiples","peer-multiples","value-margin-of-safety","stock-thesis"] },
+  { title:"从零开始，怎样看懂股票交易和 K 线？", goal:"先弄懂股价、市值和交易，再动手读单根 K 线，最后把成交量和趋势放在一起检验。", ids:["stock-ownership","stock-market-cap","stock-orders","stock-a-share","candle-basics","candle-shadows","candle-timeframes","gaps-adjustment","volume-turnover","peak-drawdown","trend-levels","breakout-check"] },
+  { title:"第一次研究一家上市公司，从哪里下手？", goal:"从产品和客户读到报表，用估值和后续披露检验自己的判断。", ids:["stock-business","stock-statements","quarterly-periods","cash-conversion","stock-multiples","peer-multiples","value-margin-of-safety","stock-thesis"] },
   { title: "发工资后，先留多少、再投多少？", goal: "列出近期支出、还款和保障缺口，最后把剩余资金放进压力情景。", ids: ["cash","reserve","goal-funding","debt-prepay","insurance-gap","portfolio-stress"] },
   { title: "我持有纳指基金，为什么收益和指数不同？", goal: "先对齐基准和净值日期，再拆汇率、费用、场内溢价与持仓重合。", ids: ["benchmark-map","qdii","fx-attribution","tracking-difference","etf-premium","index-lookthrough"] },
   { title: "黄金该占多少，国内金价为什么跟外盘不同？", goal: "读懂金价的计量单位、实际利率和境内溢价，再算加入黄金前后的组合风险。", ids: ["gold","real-yields","gold-premium","covariance-allocation","portfolio-stress","rebalance-cashflows"] },
@@ -23,6 +23,8 @@ type Book = {
 };
 
 export const books: Book[] = [
+  { title:"Portfolio Optimization", author:"Daniel P. Palomar", aliases:"投资组合优化 回撤 最大回撤 风险度量 drawdown", access:"作者开放教材", reference:"Palomar",
+    guide:"阅读第 6.3 节的回撤定义。按日期画出峰值与当前价格，再用固定数量计算峰谷金额，最后核对这段经历是否会影响用款计划。", ids:["peak-drawdown","portfolio-stress"] },
   { title:"日本蜡烛图技术", author:"史蒂夫·尼森", aliases:"Steve Nison Japanese Candlestick Charting Techniques K线 蜡烛图", access:"出版社书目", reference:"Penguin Random House",
     guide:"先用单根图辨认开盘、收盘和影线，再把同一周的日线合并。读到形态判断时，写下要验证的条件，尝试找一个反例。", ids:["candle-basics","candle-shadows","candle-timeframes","breakout-check","signal-testing"] },
   { title:"聪明的投资者", author:"本杰明·格雷厄姆", aliases:"Benjamin Graham Intelligent Investor 市场先生", access:"出版社书目", reference:"HarperCollins",

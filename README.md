@@ -23,9 +23,9 @@
 - [研究更新](https://hyrose0704.github.io/qinglan-finance/#learn/updates)每天北京时间 06:00 后随首轮 Pages 构建检索人民银行、国家统计局、国际清算银行、美联储和欧洲央行。每个来源最多保留最近 24 篇匹配资料，按标题关联课程和阅读问题。采集失败的来源约两小时后重试。运行 `npm run update-brief` 会自动执行检索，也可用 `npm run update-readings` 单独刷新。
 - 晨报按本期新闻、资产和课程匹配近 90 天的背景研究，要求发布时间和首次收录时间均在当期截止前。网页另列复盘日之后可取得的行情。打开晨报时在设备上按当前数量计算，拆解金价、指数与汇率影响，比较持仓和同期基准，并估算已定价持仓同时下跌 5% 时的金额与亏损预算差额。
 
-- [理财知识](https://hyrose0704.github.io/qinglan-finance/#learn/map)按 10 个阶段串联 77 节课，沿用旧答题进度。[经典书架](https://hyrose0704.github.io/qinglan-finance/#learn/books)按著作连接课程、作者讲义、研究和出版社书目。[学习路线](https://hyrose0704.github.io/qinglan-finance/#learn/paths)按股票入门、K 线、家庭、基金、黄金、公司估值、政策、行为和退休问题串联课程。可按书名、作者、术语或问题检索。资料为人工选编，书目链接不代表已取得整本书，教学案例另行标注假设。
+- [理财知识](https://hyrose0704.github.io/qinglan-finance/#learn/map)按 10 个阶段串联 79 节课，沿用旧答题进度。[经典书架](https://hyrose0704.github.io/qinglan-finance/#learn/books)按著作连接课程、作者讲义、研究和出版社书目。[学习路线](https://hyrose0704.github.io/qinglan-finance/#learn/paths)按股票入门、K 线、家庭、基金、黄金、公司估值、政策、行为和退休问题串联课程。可按书名、作者、术语或问题检索。资料为人工选编，书目链接不代表已取得整本书，教学案例另行标注假设。
 - [股票入门](https://hyrose0704.github.io/qinglan-finance/#learn/stock-ownership)从持有一家公司的股份讲到财报和估值。[K 线练习](https://hyrose0704.github.io/qinglan-finance/#learn/candle-basics)可调收盘价、切换日周线、核对成交量与五日均线。网页每个阶段共用一页练习笔记，按访客或登录账号保存在当前浏览器，可下载包含学习进度和笔记的 Markdown 文件。新增课程时同步安排到 `lib/study-map.ts` 的学习顺序。
-- 网页在目标储蓄、退休提款顺序、信号误报和安全边际四课提供可改数值的随课实验。微信版共用课程、测验、搜索和来源链接。
+- 网页支持目标储蓄、退休提款顺序、信号误报和安全边际的随课实验，也可在[最大回撤](https://hyrose0704.github.io/qinglan-finance/#learn/peak-drawdown)逐日读图。[A 股季报练习](https://hyrose0704.github.io/qinglan-finance/#learn/quarterly-periods)用两份公司原始公告还原单季营收。微信版共用课程、测验、搜索和来源链接。
 - 估值实验可以调整虚构公司的盈利和市盈率，反推参考股价要求的盈利。我的持仓页使用当前已录入市值拆解股价、汇率和人民币金价情景。计算在浏览器内完成。
 - 复利与费用、QDII汇率、亏损回本三个可交互实验。所有收益率和跌幅均为假设，不是预测。
 - 规划页先确认用款期限、收入稳定性和产品理解程度，再从选定模板收紧比例。资料缺失、现金预留不足、每月现金流为负或必要支出未填写时，不生成新增风险资产金额。

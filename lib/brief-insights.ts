@@ -1,7 +1,8 @@
 import { briefHoldingsImpact } from "./brief-holdings.ts";
-import { isCalendarDay } from "./brief-prices.ts";
+import { FUND_DISCLOSURE_URL, isCalendarDay } from "./brief-prices.ts";
 import type { Profile } from "./finance.ts";
 import { ECB_URL, type FxHistory } from "./fx-history.ts";
+import { peakDrawdown } from "./market-methods.ts";
 import { signedChange, type BriefMovement, type MorningEdition } from "./morning-brief.ts";
 import { reviewSecurity, ticker, type Security } from "./portfolio.ts";
 import { portfolioBrief } from "./portfolio-brief.ts";
@@ -179,6 +180,56 @@ function positionInsight(row: PositionRow, day: string, directory: Map<string, S
   return card;
 }
 
+function fundDrawdown(edition: MorningEdition, editions: readonly MorningEdition[], holding: Holding, demo: boolean): Insight {
+  const cutoff = Date.parse(edition.cutoff);
+  const navs = new Map<string, BriefMovement>();
+  for (const issue of editions) {
+    if (issue.date > edition.date || issue.reviewDate > edition.reviewDate) continue;
+    const move = issue.movements.find(row => row.id === "fund" && row.unit === "元/份");
+    if (move?.date !== issue.reviewDate || !move?.value || move.value <= 0 || !isCalendarDay(move.date)) continue;
+    if (Date.parse(move.collectedAt || "") <= cutoff) navs.set(move.date, move);
+  }
+  const card: Insight = {
+    title: "万家纳指100 C（019442）· 从净值读回撤", lessonId: "peak-drawdown", private: false,
+    observation: "截至本期 09:00，存档中连续可比的人民币单位净值不足三个，暂缓计算区间回撤。",
+    reason: "先找前期高点，再找其后低点。单日涨跌只能描述相邻两次净值的变化。",
+    watch: "核对后续净值披露日。遇到分红、折算或净值更正，先核实比较口径。",
+    sources: [{ title: "万家基金 · 基金披露", url: FUND_DISCLOSURE_URL }],
+  };
+  const lastDay = [...navs.keys()].sort().at(-1);
+  if (!lastDay) return card;
+  const points = [{ date: lastDay, price: navs.get(lastDay)!.value! }];
+  const sources = new Map<string, Source>();
+  let date = lastDay;
+  // Follow dated comparison edges. A missing disclosure or conflicting NAV
+  // ends the chain, even when the archive contains older observations.
+  while (navs.has(date)) {
+    const move = navs.get(date)!;
+    const prices = pair(move, date, "元/份");
+    if (!prices || move.comparisonNote) break;
+    const previous = navs.get(prices.start);
+    if (previous && previous.value !== prices.before) break;
+    points.push({ date: prices.start, price: prices.before });
+    sources.set(move.url, { title: move.source, url: move.url });
+    date = prices.start;
+  }
+  if (points.length < 3) return card;
+  points.reverse();
+  const { peak, trough, worst, current } = peakDrawdown(points)!;
+  card.sources = [...sources.values()];
+  card.observation = `${points[0].date} 至 ${lastDay}，存档可连续对照 ${points.length} 个净值日，区间最大回撤为 ${(worst * 100).toFixed(2)}%。` +
+    (lastDay < edition.reviewDate ? `截至本期 09:00，可核实的净值窗口止于 ${lastDay}。` : "");
+  card.reason = worst === 0 ? "这段记录中的单位净值逐期持平或上升。" :
+    `${peak.date} 每份 ${peak.price.toFixed(4)} 元，到 ${trough.date} 降至 ${trough.price.toFixed(4)} 元。从谷底回到该高点需要上涨 ${((peak.price / trough.price - 1) * 100).toFixed(2)}%。`;
+  card.reason += `末次净值距窗口内高点的跌幅为 ${(current * 100).toFixed(2)}%。`;
+  if (holding.quantity && worst > 0) {
+    card.private = true;
+    card.reason += `假设全程持有${demo ? "演示档案的" : "当前填写的"} ${holding.quantity} 份，峰谷间参考市值减少 ${number((peak.price - trough.price) * holding.quantity)} 元。实际盈亏还要核对交易流水、分红和费用。`;
+  }
+  card.watch = "本次按单位净值比较。若期间有分红或份额折算，须先核对公告再判断实际回报。换一个起始日重算，检查早先的高点是否改变结论。";
+  return card;
+}
+
 function concentration(profile: Profile, day: string, exposures: Exposure[], unpriced: number): Insight {
   const total = exposures.reduce((sum, item) => sum + item.value, 0);
   const largest = exposures.reduce((a, b) => a.value >= b.value ? a : b);
@@ -206,11 +257,12 @@ function concentration(profile: Profile, day: string, exposures: Exposure[], unp
 }
 
 export function briefInsights(profile: Profile, edition: MorningEdition, items: Map<string, Security>,
-  directory: Map<string, Security>, fx: FxHistory | null): Insight[] {
+  directory: Map<string, Security>, fx: FxHistory | null, editions: readonly MorningEdition[] = []): Insight[] {
   const day = edition.reviewDate;
   const fixed = briefHoldingsImpact(profile, edition).rows;
   const [gold, ...personalGold] = goldInsights(edition, fx, fixed.find(row => row.id === "domestic")!);
-  const [fund, ...personalFund] = fundInsights(edition, fx, fixed.find(row => row.id === "fund")!);
+  const fundHolding = fixed.find(row => row.id === "fund")!;
+  const [fund, ...personalFund] = fundInsights(edition, fx, fundHolding);
   const held = portfolioBrief(profile, edition, items, directory, fx).rows
     .filter(row => !row.dedicated && row.position.units > 0)
     .sort((a, b) => (b.cny === null ? -1 : Math.abs(b.cny)) - (a.cny === null ? -1 : Math.abs(a.cny)));
@@ -235,5 +287,6 @@ export function briefInsights(profile: Profile, edition: MorningEdition, items: 
     ...personalGold, ...personalFund,
     ...held.map(row => positionInsight(row, day, directory)),
     gold, fund,
+    ...(editions.length ? [fundDrawdown(edition, editions, fundHolding, profile.mode === "demo")] : []),
   ];
 }

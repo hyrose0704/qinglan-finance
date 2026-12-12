@@ -40,7 +40,7 @@ export function Bookshelf({progress,learn}:Props) {
   const key = (s:string) => s.toLowerCase().replace(/[\s·，、《》]/g,"");
   const list = books.filter(book => key([book.title,book.author,book.aliases,book.guide,book.access].join(" ")).includes(key(filter)));
   return <section aria-label="经典书架">
-    <p className="guide-intro">从一本书进入相关课程。导读和练习由青览编写。标为书目或目录的链接只介绍书籍，配套课程另列公开原文、研究或数据。不同译本可按作者和英文名查找。本轮整理于 2026 年 12 月 10 日。</p>
+    <p className="guide-intro">从一本书进入相关课程。导读和练习由青览编写。标为书目或目录的链接只介绍书籍，配套课程另列公开原文、研究或数据。不同译本可按作者和英文名查找。本轮整理于 2026 年 12 月 12 日。</p>
     <div className="book-filter"><input aria-label="筛选书架" type="search" value={filter} placeholder="筛选作者、书名或主题" onChange={e => setFilter(e.target.value)} />
       <span aria-live="polite">{list.length} / {books.length} 项</span></div>
     <div className="reading-grid">{list.map(book => {

@@ -1,0 +1,31 @@
+name: Qinglan WeChat Daily News
+
+on:
+  schedule:
+    - cron: '0 1 * * *' # 09:00 Asia/Shanghai
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qinglan-wechat-daily-news
+  cancel-in-progress: false
+
+jobs:
+  send:
+    # Re-running a job may duplicate a push that was accepted before the job ended.
+    if: github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Send public news to WeChat
+        env:
+          QINGLAN_WECHAT_SENDKEY: ${{ secrets.QINGLAN_WECHAT_SENDKEY }}
+        run: node --experimental-strip-types scripts/push-wechat-brief.mjs

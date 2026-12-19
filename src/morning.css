@@ -39,6 +39,7 @@
 .brief-impact-lines dd { margin: 0; display: flex; flex-wrap: wrap; gap: 3px 12px; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums; }
 .brief-impact-lines small { flex-basis: 100%; font-size: 12px; line-height: 1.65; color: #5a6d5f; }
 .brief-impact-lines strong { color: #244f38; }
+.brief-impact-lines a { color: #356e48; font-size: 13px; text-underline-offset: 3px; }
 .brief-impact-equation { color: #466350; font-size: 13px; }
 .brief-impact-total { color: #2f573e; padding-top: 12px; font-size: 15px; }
 .brief-impact-total strong { font-variant-numeric: tabular-nums; font-size: 20px; }

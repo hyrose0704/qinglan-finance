@@ -40,14 +40,14 @@ export const stages = [
   {
     id: "funds", title: "看穿指数与基金持仓",
     goal: "从直接持股走到一篮子资产，分清指数、场内成交价、基金净值、汇率和费用。",
-    practice: "找出一只持有基金的合同基准、计价货币和前十大持仓。用同一段日期比较基金与基准，列出能算清的差额和仍缺的资料。",
-    ids: ["fees", "benchmark-map", "index-lookthrough", "active-arithmetic", "tracking-difference", "etf-premium", "qdii", "fx-attribution", "return-attribution"],
+    practice: "找出一只持有基金的合同基准、计价货币和前十大持仓。查同一基金 A、C 份额的费用表，比较同样本金持有不同天数的到手金额。用同一段日期比较基金与基准，列出能算清的差额和仍缺的资料。",
+    ids: ["fees", "fund-share-class-cost", "benchmark-map", "index-lookthrough", "active-arithmetic", "tracking-difference", "etf-premium", "qdii", "fx-attribution", "return-attribution"],
   },
   {
     id: "economy", title: "把宏观政策连到债券、股票和黄金",
     goal: "沿着通胀、利率、融资成本与汇率，追踪一条消息影响现金流、折现率和人民币金价的条件。",
-    practice: "从晨报挑一条政策消息，写下公布前预期、实际变化和可能受影响的持仓。选两个可观察指标，说明什么结果会推翻你的解释。",
-    ids: ["real-return", "inflation-base", "bond-risk", "real-yields", "yield-curve", "credit-spreads", "repo-liquidity", "policy-surprise", "macro-transmission", "gold", "gold-premium"],
+    practice: "从晨报挑一条政策消息，写下公布前预期、实际变化和可能受影响的持仓。选两个可观察指标，说明什么结果会推翻你的解释。用同一天的境内金价与渠道回购价核算一笔假设持仓的到账金额。",
+    ids: ["real-return", "inflation-base", "bond-risk", "real-yields", "yield-curve", "credit-spreads", "repo-liquidity", "policy-surprise", "macro-transmission", "gold", "gold-premium", "gold-exit-price"],
   },
   {
     id: "allocation", title: "把单项投资放回整个组合",

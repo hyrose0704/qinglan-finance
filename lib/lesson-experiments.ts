@@ -1,5 +1,13 @@
 const nonnegative = (...xs: number[]) => xs.every(x => Number.isFinite(x) && x >= 0);
 
+export function goldSale(grams: number, bidPerGram: number, extraFee: number, totalCost: number) {
+  if (!nonnegative(grams, bidPerGram, extraFee, totalCost) || grams === 0 || bidPerGram === 0) return null;
+  const net = grams * bidPerGram - extraFee;
+  const pnl = net - totalCost;
+  const breakEven = (totalCost + extraFee) / grams;
+  return [net, pnl, breakEven].every(Number.isFinite) ? { net, pnl, breakEven } : null;
+}
+
 export function goalFunding(target: number, principal: number, months: number, monthlyPct: number, saving: number) {
   if (!nonnegative(target, principal, saving) || !Number.isInteger(months) || months < 1 || months > 600
     || !Number.isFinite(monthlyPct) || monthlyPct <= -100 || monthlyPct > 100) return null;

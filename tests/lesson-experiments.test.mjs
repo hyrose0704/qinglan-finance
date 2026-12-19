@@ -1,6 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { goalFunding, withdrawalPath, signalEvidence, safetyMargin } from "../lib/lesson-experiments.ts";
+import { goalFunding, goldSale, withdrawalPath, signalEvidence, safetyMargin } from "../lib/lesson-experiments.ts";
+
+test("gold sale applies the quoted bid and separately charged fixed fee once", () => {
+  assert.deepEqual(goldSale(10, 702, 20, 7200), { net: 7000, pnl: -200, breakEven: 722 });
+  assert.equal(goldSale(10, 722, 20, 7200).pnl, 0);
+  assert.deepEqual(goldSale(0.5, 700, 0, 300), { net: 350, pnl: 50, breakEven: 600 });
+  for (const args of [[0, 702, 20, 7200], [10, 0, 20, 7200], [10, NaN, 20, 7200],
+    [10, 702, -1, 7200], [10, 702, 20, -1], [Number.MAX_VALUE, 702, 0, 7200]]) {
+    assert.equal(goldSale(...args), null);
+  }
+});
 
 test("goal deposits occur at month end and cover zero, tiny or negative rates", () => {
   const result = goalFunding(120000, 50000, 36, 0.2, 1850);

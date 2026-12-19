@@ -46,6 +46,8 @@
           <view class="row"><view class="label">{{item.name}}</view><text class="number {{item.tone}}">{{item.amount}}</text></view>
           <text wx:if="{{item.quantity}}" class="small block">{{item.quantity}}{{item.perUnit ? ' × ' + item.perUnit : ''}}{{item.previousDate ? ' · 对比 ' + item.previousDate : ''}}</text>
           <text class="small block">{{item.note}}</text>
+          <text wx:if="{{item.exitExample}}" class="small block">{{item.exitExample}}</text>
+          <button class="link" data-id="{{item.exitLesson}}" bindtap="openLesson">{{item.exitLabel}} ›</button>
         </view>
         <view wx:if="{{issue.impact.amount}}" class="sum row">
           <text>{{issue.impact.subtotal ? '已核算持仓小计' : '黄金与基金合计'}}</text><text class="number">{{issue.impact.amount}}</text>

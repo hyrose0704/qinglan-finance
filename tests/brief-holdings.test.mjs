@@ -10,6 +10,24 @@ const nav = { id: "fund", unit: "元/份", date: reviewDate, value: 1.2376, prev
 const edition = (...movements) => ({ reviewDate, movements });
 const near = (value, expected) => assert.ok(typeof value === "number" && Math.abs(value - expected) < 1e-8);
 
+test("exit examples use only the reviewed price, label later collection and keep daily changes independent", () => {
+  const cutoff = "2026-11-20T09:00:00+08:00";
+  const snapshot = { ...edition({ ...gold, collectedAt: cutoff }, {
+    ...nav, previousValue: undefined, collectedAt: "2026-11-20T10:15:00+08:00",
+  }), cutoff };
+  const [metal, fund] = briefHoldingsImpact(personal, snapshot).rows;
+  assert.match(metal.exitExample, /825\.50 元\/克.*低 5 元\/克.*8205\.00 元/);
+  assert.doesNotMatch(metal.exitExample, /事后/);
+  assert.match(fund.exitExample, /09:00 后.*1\.2376 元.*618\.80 元.*0\.62 元/);
+  assert.equal(fund.amount, null);
+  assert.equal(metal.exitLesson, "gold-exit-price");
+  assert.equal(fund.exitLesson, "fund-share-class-cost");
+  for (const issue of [{ ...snapshot, reviewDate: "2026-11-21" }, { ...edition(gold, nav), cutoff }]) {
+    assert.ok(briefHoldingsImpact(personal, issue).rows.every(row => !row.exitExample));
+  }
+  assert.ok(briefHoldingsImpact(EMPTY_PROFILE, snapshot).rows.every(row => !row.exitExample));
+});
+
 test("uses the recorded quantities and each instrument's RMB close-to-close difference", () => {
   const snapshot = edition({ ...gold, change: 99 }, { ...nav, change: 99 });
   const original = structuredClone(snapshot);

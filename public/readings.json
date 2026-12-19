@@ -1,7 +1,79 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-12T02:00:31.164Z",
+  "checkedAt": "2026-12-19T02:01:39.785Z",
   "items": [
+    {
+      "source": "国际清算银行",
+      "title": "Exchange rates in a changing global landscape",
+      "url": "https://www.bis.org/publications/bulletin-145-exchange-rates-changing-global-landscape",
+      "publishedAt": "2026-12-18T00:00:00.000Z",
+      "firstSeenAt": "2026-12-18T23:31:46.406Z",
+      "lessonId": "fx-attribution",
+      "guide": "先查论文用哪种汇率和计价货币。核对海外基金是否对冲，再把标的收益与美元兑人民币变动复合，比较同区间人民币净值。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "What's in a name? Defining private credit",
+      "url": "https://www.bis.org/publications/bulletin-144-whats-name-defining-private-credit",
+      "publishedAt": "2026-12-17T00:00:00.000Z",
+      "firstSeenAt": "2026-12-17T23:48:21.364Z",
+      "lessonId": "credit-spreads",
+      "guide": "对照同币种、同期限的低风险债券拆出信用利差，再查违约和流动性指标，判断持有的债券或借款企业受哪一项影响。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局新闻发言人就2026年11月份国民经济运行情况答记者问",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202612/t20261215_1966094.html",
+      "publishedAt": "2026-12-15T15:59:59.999Z",
+      "firstSeenAt": "2026-12-15T19:59:44.477Z",
+      "lessonId": "cycle-normalization",
+      "guide": "核对数据是单月还是累计。把订单、产量和利润放在同一周期，再用持仓公司的行业与收入结构检查全国趋势能否解释它的盈利。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局工业司首席统计师孙晓解读2026年11月份工业生产数据",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202612/t20261215_1966090.html",
+      "publishedAt": "2026-12-15T15:59:59.999Z",
+      "firstSeenAt": "2026-12-15T19:59:44.477Z",
+      "lessonId": "cycle-normalization",
+      "guide": "核对数据是单月还是累计。把订单、产量和利润放在同一周期，再用持仓公司的行业与收入结构检查全国趋势能否解释它的盈利。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局投资司张刚解读2026年1—11月份投资数据",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202612/t20261215_1966089.html",
+      "publishedAt": "2026-12-15T15:59:59.999Z",
+      "firstSeenAt": "2026-12-15T19:59:44.477Z",
+      "lessonId": "revenue-drivers",
+      "guide": "先定位受影响的行业和地区，再拆销量、售价与汇率。用公司分部收入估计敞口，下一次财报核对订单和收入兑现情况。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局贸经司首席统计师袁彦解读1—11月份消费市场数据",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202612/t20261215_1966088.html",
+      "publishedAt": "2026-12-15T15:59:59.999Z",
+      "firstSeenAt": "2026-12-15T19:59:44.477Z",
+      "lessonId": "revenue-drivers",
+      "guide": "先定位受影响的行业和地区，再拆销量、售价与汇率。用公司分部收入估计敞口，下一次财报核对订单和收入兑现情况。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "Inflation, households, and central banks around the world",
+      "url": "https://www.bis.org/publications/working-paper-1407-inflation-households-and-central-banks-around-world",
+      "publishedAt": "2026-12-15T00:00:00.000Z",
+      "firstSeenAt": "2026-12-16T03:53:40.589Z",
+      "lessonId": "inflation-base",
+      "guide": "把同比拆成当月变化和去年基数，再核对核心分项。判断利率影响时，另看公告前预期与公告后债券收益率。"
+    },
+    {
+      "source": "国际清算银行",
+      "title": "When a tariff announcement is not a trade shock: evidence from FX trading around the “Liberation Day”",
+      "url": "https://www.bis.org/publications/working-paper-1406-when-tariff-announcement-is-not-trade-shock-evidence-fx-trading-around-the-liberation-day",
+      "publishedAt": "2026-12-14T00:00:00.000Z",
+      "firstSeenAt": "2026-12-15T08:29:53.185Z",
+      "lessonId": "revenue-drivers",
+      "guide": "先定位受影响的行业和地区，再拆销量、售价与汇率。用公司分部收入估计敞口，下一次财报核对订单和收入兑现情况。"
+    },
     {
       "source": "美联储研究札记",
       "title": "Slipping Through the Cracks: How Much Do Higher Refined Product Prices Add to Core Inflation?",
@@ -673,27 +745,27 @@
     {
       "source": "中国人民银行",
       "status": "ok",
-      "lastSuccessAt": "2026-12-12T02:00:31.164Z"
+      "lastSuccessAt": "2026-12-18T23:31:47.474Z"
     },
     {
       "source": "国家统计局",
       "status": "ok",
-      "lastSuccessAt": "2026-12-12T02:00:31.164Z"
+      "lastSuccessAt": "2026-12-19T02:01:39.785Z"
     },
     {
       "source": "国际清算银行",
       "status": "ok",
-      "lastSuccessAt": "2026-12-12T02:00:31.164Z"
+      "lastSuccessAt": "2026-12-18T23:31:47.474Z"
     },
     {
       "source": "美联储研究札记",
       "status": "ok",
-      "lastSuccessAt": "2026-12-12T02:00:31.164Z"
+      "lastSuccessAt": "2026-12-18T23:31:47.474Z"
     },
     {
       "source": "欧洲央行",
       "status": "ok",
-      "lastSuccessAt": "2026-12-12T02:00:31.164Z"
+      "lastSuccessAt": "2026-12-18T23:31:47.474Z"
     }
   ]
 }

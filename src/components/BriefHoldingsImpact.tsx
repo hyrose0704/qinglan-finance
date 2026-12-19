@@ -31,6 +31,8 @@ export function BriefHoldingsImpact({ profile, edition, privacy, loadingProfile,
           : row.quantity === null ? "持仓数量待填写" : `${quantityFormat.format(row.quantity)} ${row.unit}`}</span>
         <strong>{row.amount === null ? row.state === "missing-quantity" ? "待录入" : "待补行情" : yuan.format(row.amount)}</strong>
         <small>{row.state === "estimated" && row.previousDate ? `比较 ${row.previousDate} 与 ${edition.reviewDate}。` : ""}{row.note}</small>
+        {row.exitExample && <small>{row.exitExample}</small>}
+        <a href={"#learn/" + row.exitLesson}>{row.exitLabel} →</a>
       </dd></div>)}
     </dl>
     <div className="brief-impact-total"><span>{total !== null ? "黄金与基金合计变动" : subtotal !== null ? "可估算项小计" : "黄金与基金合计变动"}</span>

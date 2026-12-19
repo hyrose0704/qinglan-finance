@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { goalFunding, safetyMargin, signalEvidence, withdrawalPath } from "@/lib/lesson-experiments";
+import { goalFunding, goldSale, safetyMargin, signalEvidence, withdrawalPath } from "@/lib/lesson-experiments";
 import { DrawdownExercise } from "./DrawdownExercise";
 import "../lesson-experiment.css";
 
@@ -15,6 +15,24 @@ type Experiment = {
 };
 
 const experiments = new Map<string, Experiment>([
+  ["gold-exit-price", {
+    title: "按回购报价卖出，这笔黄金能收回多少？",
+    fields: [["回购计价重量 / 克", 10], ["机构回购价 / 元每克", 702], ["另收的固定卖出费用 / 元", 20], ["这批黄金的实付总成本 / 元", 7200]],
+    hint: "重量和回购报价须大于零。报价已含的折价只计一次，若卖出时没有另收费用就填 0。总成本填对应克数当初实际付出的金额。",
+    compare: ([grams, bid, fee, cost]) => {
+      const result = goldSale(grams, bid, fee, cost);
+      if (!result) return null;
+      return {
+        panels: [
+          { title: "卖出净额", main: yuan(result.net),
+            rows: [["克数 × 回购价", yuan(grams * bid)], ["单列扣费", yuan(fee)]] },
+          { title: "扣费后盈亏", main: yuan(result.pnl),
+            rows: [["实付总成本", yuan(cost)], ["保本回购报价（约）", format(result.breakEven, 4) + " 元/克"]] },
+        ],
+        takeaway: "固定费用和克数不变，把回购价每克调高 1 元，净额就增加 " + yuan(grams) + "。将保本回购报价填回输入框，核对盈亏是否接近零。",
+      };
+    },
+  }],
   ["goal-funding", {
     title: "每月要存多少，才能按时付款？",
     fields: [["到期目标 / 元", 120000], ["专用本金 / 元", 50000], ["月数", 36], ["月净收益率 / %", 0.2], ["每月可存 / 元", 1850]],

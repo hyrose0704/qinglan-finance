@@ -28,8 +28,8 @@ export const stages = [
   {
     id: "business", title: "读懂公司如何赚钱",
     goal: "把客户、竞争、产品价格和成本连到三张报表，判断利润能否转成现金，以及再投入是否值得。",
-    practice: "选一家能讲清产品的公司，读年报、半年报和三季报。用同口径累计数还原第三季度，再各用一句话解释收入、毛利率和经营现金流的变化，写下一个需要向同行求证的问题。",
-    ids: ["stock-business", "stock-statements", "quarterly-periods", "revenue-drivers", "gross-margin", "cash-conversion", "fisher-customer-evidence", "buffett-owner-earnings", "incremental-return-reinvestment", "research-capitalization"],
+    practice: "选一家能讲清产品的公司，读年报、半年报和三季报。用同口径累计数还原第三季度，再各用一句话解释收入、毛利率和经营现金流的变化，用同行的存货、回款和付款天数，检查资金占用有何不同。",
+    ids: ["stock-business", "stock-statements", "quarterly-periods", "revenue-drivers", "gross-margin", "cash-conversion", "cash-cycle-days", "fisher-customer-evidence", "buffett-owner-earnings", "incremental-return-reinvestment", "research-capitalization"],
   },
   {
     id: "value", title: "估算价值，读出市场预期",
@@ -40,8 +40,8 @@ export const stages = [
   {
     id: "funds", title: "看穿指数与基金持仓",
     goal: "从直接持股走到一篮子资产，分清指数、场内成交价、基金净值、汇率和费用。",
-    practice: "找出一只持有基金的合同基准、计价货币和前十大持仓。查同一基金 A、C 份额的费用表，比较同样本金持有不同天数的到手金额。用同一段日期比较基金与基准，列出能算清的差额和仍缺的资料。",
-    ids: ["fees", "fund-share-class-cost", "benchmark-map", "index-lookthrough", "active-arithmetic", "tracking-difference", "etf-premium", "qdii", "fx-attribution", "return-attribution"],
+    practice: "找出一只持有基金的合同基准、计价货币和前十大持仓。查同一基金 A、C 份额的费用表，比较同样本金持有不同天数的到手金额。用同一段日期算出各持仓对组合涨跌的贡献，再比较基金与基准，列出仍缺的资料。",
+    ids: ["fees", "fund-share-class-cost", "benchmark-map", "index-lookthrough", "active-arithmetic", "tracking-difference", "etf-premium", "qdii", "fx-attribution", "return-contribution", "return-attribution"],
   },
   {
     id: "economy", title: "把宏观政策连到债券、股票和黄金",

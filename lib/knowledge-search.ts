@@ -37,6 +37,8 @@ const compact = (value: string) => normalize(value).replace(/ /g, "");
 const concepts = ["黄金", "实际利率", "降息", "纳指", "房贷", "退休", "回购", "基准率", "跟踪误差", "溢价", "安全边际", "再平衡", "回撤", "股东盈余", "风险预算"];
 const aliases: Record<string, string[]> = {
   "candle-basics": ["K线", "K线图", "K线怎么看", "怎么看K线", "蜡烛图", "阴阳线", "日本蜡烛图"],
+  "return-contribution": ["持仓贡献", "收益贡献", "谁拖累了组合", "组合涨跌", "涨跌贡献"],
+  "cash-cycle-days": ["现金转换周期", "现金循环周期", "回款天数", "存货周转天数", "应付账款周转天数"],
   "stock-ownership": ["股票", "股票入门", "股票基础", "股票是什么", "新手学股票"],
   risk: ["亏损回本", "回本", "亏损"],
   reserve: ["应急金", "备用金"], qdii: ["QDII汇率", "QDII"],

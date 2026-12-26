@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { returnContributions } from "@/lib/portfolio";
 import { goalFunding, goldSale, safetyMargin, signalEvidence, withdrawalPath } from "@/lib/lesson-experiments";
 import { DrawdownExercise } from "./DrawdownExercise";
 import "../lesson-experiment.css";
@@ -15,6 +16,27 @@ type Experiment = {
 };
 
 const experiments = new Map<string, Experiment>([
+  ["return-contribution", {
+    title: "两笔持仓一涨一跌，哪一笔影响更大？",
+    fields: [["股票期初市值 / 元", 8000], ["股票涨跌 / %", 2], ["基金期初市值 / 元", 2000], ["基金涨跌 / %", -5]],
+    hint: "两笔市值都须大于零，跌幅最多 100%。假设起止日相同，均以人民币计价，期间没有交易、分红或其他费用。",
+    compare: ([stock, stockRate, fund, fundRate]) => {
+      const result = returnContributions([
+        { name: "股票", opening: stock, amount: stock * (stockRate / 100) },
+        { name: "基金", opening: fund, amount: fund * (fundRate / 100) },
+      ]);
+      if (!result) return null;
+      const panels = result.items.map((item): Panel => ({
+        title: item.name + "对组合的贡献", main: format(item.contribution * 100, 3) + " 个百分点",
+        rows: [["期初权重", pct(item.weight)], ["单项涨跌", pct(item.change)], ["市值变化", yuan(item.amount)]],
+      }));
+      return {
+        panels,
+        takeaway: "两笔期初共 " + yuan(result.opening) + "，合计变动 " + yuan(result.amount)
+          + "，组合涨跌 " + pct(result.change) + "。对调两笔期初市值，观察组合涨跌方向有没有改变。",
+      };
+    },
+  }],
   ["gold-exit-price", {
     title: "按回购报价卖出，这笔黄金能收回多少？",
     fields: [["回购计价重量 / 克", 10], ["机构回购价 / 元每克", 702], ["另收的固定卖出费用 / 元", 20], ["这批黄金的实付总成本 / 元", 7200]],

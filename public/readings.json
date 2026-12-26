@@ -1,7 +1,16 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-19T02:01:39.785Z",
+  "checkedAt": "2026-12-25T23:23:44.636Z",
   "items": [
+    {
+      "source": "欧洲央行",
+      "title": "An updated macroprudential policy strategy for the banking sector",
+      "url": "https://www.ecb.europa.eu/press/pubbydate/2026/html/ecb.macroprudentialps_backgroundnote202612.en.html",
+      "publishedAt": "2026-12-21T11:00:00.000Z",
+      "firstSeenAt": "2026-12-22T00:43:26.757Z",
+      "lessonId": "bank-book-value",
+      "guide": "对照持有银行的息差、拨备、资本充足率和可持续净资产收益率。核对研究样本的监管要求与贷款结构是否相近。"
+    },
     {
       "source": "国际清算银行",
       "title": "Exchange rates in a changing global landscape",
@@ -745,27 +754,27 @@
     {
       "source": "中国人民银行",
       "status": "ok",
-      "lastSuccessAt": "2026-12-18T23:31:47.474Z"
+      "lastSuccessAt": "2026-12-25T23:23:44.636Z"
     },
     {
       "source": "国家统计局",
       "status": "ok",
-      "lastSuccessAt": "2026-12-19T02:01:39.785Z"
+      "lastSuccessAt": "2026-12-25T23:23:44.636Z"
     },
     {
       "source": "国际清算银行",
       "status": "ok",
-      "lastSuccessAt": "2026-12-18T23:31:47.474Z"
+      "lastSuccessAt": "2026-12-25T23:23:44.636Z"
     },
     {
       "source": "美联储研究札记",
       "status": "ok",
-      "lastSuccessAt": "2026-12-18T23:31:47.474Z"
+      "lastSuccessAt": "2026-12-25T23:23:44.636Z"
     },
     {
       "source": "欧洲央行",
       "status": "ok",
-      "lastSuccessAt": "2026-12-18T23:31:47.474Z"
+      "lastSuccessAt": "2026-12-25T23:23:44.636Z"
     }
   ]
 }

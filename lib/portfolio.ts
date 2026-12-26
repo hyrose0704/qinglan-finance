@@ -16,6 +16,19 @@ export const kindLabel = { stock: "股票", etf: "场内 ETF", fund: "场外基�
 export const bucketLabel = { equity: "权益类", gold: "黄金类", stable: "稳健类" };
 export const ticker = (symbol: string) => symbol.replace(/^fund/, "").toUpperCase();
 
+// One common period, in one currency, with no changes in the quantities held.
+export function returnContributions(rows: { name: string; opening: number; amount: number }[]) {
+  if (rows.length < 2 || rows.some(row => !Number.isFinite(row.opening) || row.opening <= 0
+    || !Number.isFinite(row.amount) || row.amount < -row.opening)) return null;
+  const opening = rows.reduce((total, row) => total + row.opening, 0);
+  const amount = rows.reduce((total, row) => total + row.amount, 0);
+  if (![opening, amount, amount / opening].every(Number.isFinite)) return null;
+  const items = rows.map(row => ({
+    ...row, weight: row.opening / opening, change: row.amount / row.opening, contribution: row.amount / opening,
+  }));
+  return { opening, amount, change: amount / opening, items };
+}
+
 export function trackedSecurities(china: Radar | null, us: Radar | null) {
   const result = new Map<string, Security>();
   function add(items: Instrument[], snapshot: Radar | null, currency: Position["currency"]) {

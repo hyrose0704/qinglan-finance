@@ -6,11 +6,12 @@ export const sourceCount = new Set(LESSONS.flatMap(lesson => readings(lesson).ma
 
 export const paths = [
   { title:"从零开始，怎样看懂股票交易和 K 线？", goal:"先弄懂股价、市值和交易，再动手读单根 K 线，最后把成交量和趋势放在一起检验。", ids:["stock-ownership","stock-market-cap","stock-orders","stock-a-share","candle-basics","candle-shadows","candle-timeframes","gaps-adjustment","volume-turnover","peak-drawdown","trend-levels","breakout-check"] },
-  { title:"第一次研究一家上市公司，从哪里下手？", goal:"从产品和客户读到报表，用估值和后续披露检验自己的判断。", ids:["stock-business","stock-statements","quarterly-periods","cash-conversion","stock-multiples","peer-multiples","value-margin-of-safety","stock-thesis"] },
+  { title:"第一次研究一家上市公司，从哪里下手？", goal:"从产品和客户读到报表，用估值和后续披露检验自己的判断。", ids:["stock-business","stock-statements","quarterly-periods","cash-conversion","cash-cycle-days","stock-multiples","peer-multiples","value-margin-of-safety","stock-thesis"] },
   { title: "发工资后，先留多少、再投多少？", goal: "列出近期支出、还款和保障缺口，最后把剩余资金放进压力情景。", ids: ["cash","reserve","goal-funding","debt-prepay","insurance-gap","portfolio-stress"] },
+  { title: "我的组合涨跌主要来自哪笔持仓？", goal: "先把持仓折成同一种货币，再按期初权重计算各项贡献，最后比较基准与压力情景。", ids: ["stock-total-return","benchmark-map","fx-attribution","return-contribution","return-attribution","portfolio-stress"] },
   { title: "我持有纳指基金，为什么收益和指数不同？", goal: "先对齐基准和净值日期，再拆汇率、费用、场内溢价与持仓重合，并比较不同份额的到手回报。", ids: ["benchmark-map","qdii","fx-attribution","tracking-difference","etf-premium","index-lookthrough","fund-share-class-cost"] },
   { title: "黄金该占多少，国内金价为什么跟外盘不同？", goal: "读懂计量单位、实际利率和境内溢价，用回购报价算清到账金额，再看组合风险。", ids: ["gold","real-yields","gold-premium","gold-exit-price","covariance-allocation","portfolio-stress","rebalance-cashflows"] },
-  { title: "一家 A 股公司值得什么价格？", goal: "先核对客户和现金，再按行业选估值方法，最后反推现价要求并给判断留余地。", ids: ["fisher-customer-evidence","cash-conversion","buffett-owner-earnings","incremental-return-reinvestment","cycle-normalization","bank-book-value","implied-expectations","value-margin-of-safety"] },
+  { title: "一家 A 股公司值得什么价格？", goal: "先核对客户和现金，再按行业选估值方法，最后反推现价要求并给判断留余地。", ids: ["fisher-customer-evidence","cash-conversion","cash-cycle-days","buffett-owner-earnings","incremental-return-reinvestment","cycle-normalization","bank-book-value","implied-expectations","value-margin-of-safety"] },
   { title: "读晨报时，怎样判断一条政策究竟影响谁？", goal: "先找预期差，再看利率曲线、信用利差、融资和汇率。最后列出可能推翻解释的新证据。", ids: ["inflation-base","policy-surprise","yield-curve","credit-spreads","repo-liquidity","fx-attribution","thesis-review"] },
   { title: "追涨、套牢和回本，怎样少受情绪影响？", goal: "把成本、未来收益和现金需求分开，检查信号误报并记录下一次复核条件。", ids: ["mental-accounts","loss-reference","base-rates","narrative-price","forced-sale","review"] },
   { title: "为退休存钱，怎样检验计划？", goal: "从实际购买力倒推需要的本金，比较先跌和后跌，识别可能被迫变现的年份。", ids: ["real-return","retirement-capital","sequence-risk","forced-sale","rebalance-cashflows"] },
@@ -52,9 +53,9 @@ export const books: Book[] = [
   { title:"Principles of Macroeconomics", author:"Shapiro、MacDonald、Greenlaw", aliases:"宏观经济学原理 OpenStax", access:"开放章节", reference:"9.1",
     guide:"先读通胀指数的构造，再看货币政策与汇率。对同一个月份分别计算环比和同比，检查基期怎样影响新闻标题。", ids:["inflation-base","policy-surprise","fx-attribution"] },
   { title:"Principles of Finance", author:"Dahlquist、Knight", aliases:"金融学原理 OpenStax", access:"开放章节", reference:"10.3",
-    guide:"从第 10 章利率与收益率曲线出发，分别改变无风险利率和信用利差，计算债券价格大约会变多少。", ids:["yield-curve","bond-risk","credit-spreads"] },
+    guide:"从第 10 章利率与收益率曲线出发，分别改变无风险利率和信用利差，计算债券价格大约会变多少。再用第 19 章的现金转换周期，检查企业要垫多久的钱。", ids:["yield-curve","bond-risk","credit-spreads","cash-cycle-days"] },
   { title:"计算金融与金融计量入门", author:"Eric Zivot", aliases:"Introduction to Computational Finance and Financial Econometrics with R", access:"开放章节", reference:"Zivot",
-    guide:"从第 11.2 节的两资产组合开始，把相关系数由负改为正，观察持有比例不变时组合波动怎样变化。再去估值与趋势核对单项历史波动。", ids:["covariance-allocation","portfolio-stress"] },
+    guide:"先用第 1.3 节算清两项资产各贡献多少涨跌，再读第 11.2 节，把相关系数由负改为正，观察同一持仓比例下的组合波动。", ids:["covariance-allocation","return-contribution","portfolio-stress"] },
 ];
 
 export function bookSource(book: Book) {

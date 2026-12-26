@@ -4,7 +4,7 @@ import type { Profile } from "./finance.ts";
 import { ECB_URL, type FxHistory } from "./fx-history.ts";
 import { peakDrawdown } from "./market-methods.ts";
 import { signedChange, type BriefMovement, type MorningEdition } from "./morning-brief.ts";
-import { reviewSecurity, ticker, type Security } from "./portfolio.ts";
+import { returnContributions, reviewSecurity, ticker, type Security } from "./portfolio.ts";
 import { portfolioBrief } from "./portfolio-brief.ts";
 
 type Source = { title: string; url: string };
@@ -41,7 +41,7 @@ function quoteSources(...moves: (BriefMovement | undefined)[]): Source[] {
 }
 
 function pair(move: BriefMovement | undefined, day: string, unit: string) {
-  if (!move || move.unit !== unit || move.date !== day || !isCalendarDay(day) ||
+  if (!move || move.comparisonNote || move.unit !== unit || move.date !== day || !isCalendarDay(day) ||
       !isCalendarDay(move.previousDate) || move.previousDate >= day ||
       !move.previousValue || move.previousValue <= 0 || !move.value || move.value <= 0) return null;
   return { start: move.previousDate, before: move.previousValue, after: move.value };
@@ -206,7 +206,7 @@ function fundDrawdown(edition: MorningEdition, editions: readonly MorningEdition
   while (navs.has(date)) {
     const move = navs.get(date)!;
     const prices = pair(move, date, "元/份");
-    if (!prices || move.comparisonNote) break;
+    if (!prices) break;
     const previous = navs.get(prices.start);
     if (previous && previous.value !== prices.before) break;
     points.push({ date: prices.start, price: prices.before });
@@ -230,7 +230,39 @@ function fundDrawdown(edition: MorningEdition, editions: readonly MorningEdition
   return card;
 }
 
-function concentration(profile: Profile, day: string, exposures: Exposure[], unpriced: number): Insight {
+function contributionCards(day: string, exposures: Exposure[], unpriced: number) {
+  if (!isCalendarDay(day)) return [];
+  const groups = new Map<string, { name: string; opening: number; amount: number }[]>();
+  for (const { name, start, value, amount } of exposures) {
+    if (amount === null || !isCalendarDay(start) || start >= day) continue;
+    const group = groups.get(start) || [];
+    group.push({ name, opening: value - amount, amount });
+    groups.set(start, group);
+  }
+  const cards: Insight[] = [];
+  for (const [start, group] of groups) {
+    const result = returnContributions(group);
+    if (!result) continue;
+    const ranked = result.items.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+    const excluded = exposures.length + unpriced - group.length;
+    const lines = ranked.slice(0, 3).map(item =>
+      `${item.name}期初占 ${number(item.weight * 100)}%，人民币涨跌 ${signedChange(item.change * 100)}，贡献 ${signed(item.contribution * 100)} 个百分点（${signed(item.amount)} 元）。`);
+    if (ranked.length > 3) {
+      const rest = ranked.slice(3).reduce((sum, item) => sum + item.contribution, 0);
+      lines.push(`其余 ${ranked.length - 3} 项合计贡献 ${signed(rest * 100)} 个百分点。`);
+    }
+    cards.push({
+      title: `持仓涨跌贡献 · ${start} 至 ${day}`, private: true, lessonId: "return-contribution", sources: [],
+      observation: `按当前数量回看，同期可比的 ${group.length} 项期初共 ${number(result.opening)} 元，合计变动 ${signed(result.amount)} 元（${signedChange(result.change * 100)}）。现金另计。`
+        + (excluded ? `另有 ${excluded} 项日期不同或缺少可比行情、汇率，未计入本组。` : ""),
+      reason: lines.join(""),
+      watch: "用每项变动金额除以本组期初总额复算，分项四舍五入后相加可能有尾差。数据可能含北京时间 09:00 后补录的行情。跨市场收盘时刻有差异，如有交易、分红或拆股，请按流水调整后重算。",
+    });
+  }
+  return cards;
+}
+
+function concentration(profile: Profile, day: string, exposures: Exposure[], unpriced: number, hasPair: boolean): Insight {
   const total = exposures.reduce((sum, item) => sum + item.value, 0);
   const largest = exposures.reduce((a, b) => a.value >= b.value ? a : b);
   const shock = total * 0.05;
@@ -244,13 +276,15 @@ function concentration(profile: Profile, day: string, exposures: Exposure[], unp
   }
   const measured = exposures.filter(item => item.amount !== null);
   const driver = measured.sort((a, b) => Math.abs(b.amount!) - Math.abs(a.amount!))[0];
-  const impact = driver && driver.amount
-    ? `按各自前值日回看，${measured.length} 项可算变动中，绝对金额最大的是${driver.name}（从 ${driver.start} 起约 ${signed(driver.amount)} 元）。` : "";
+  const impact = driver && driver.amount && measured.every(item => item.start === driver.start)
+    ? `从 ${driver.start} 起，${measured.length} 项可算变动中，绝对金额最大的是${driver.name}（约 ${signed(driver.amount)} 元）。` : "";
+  const gap = exposures.length + unpriced >= 2 && !hasPair
+    ? "起止日相同且价格与汇率齐全的持仓不足两项，暂缓比较涨跌贡献。" : "";
   return {
     title: "组合集中度与亏损预算", private: true, lessonId: "portfolio-stress", sources: [],
     observation: `${day} 按当前数量可估值的 ${exposures.length} 项合计 ${number(total)} 元，现金另计。` +
       (unpriced ? `另有 ${unpriced} 项缺价格或汇率，权重仅按已估值部分计算。` : "") +
-      `${largest.name}占其中 ${number(largest.value / total * 100)}%。${impact}`,
+      `${largest.name}占其中 ${number(largest.value / total * 100)}%。${impact}${gap}`,
     reason: `压力测试假设数量和汇率固定，各项同时下跌 5%，合计约减少 ${number(shock)} 元，其中${largest.name}约减少 ${number(largest.value * 0.05)} 元。${budget}`,
     watch: "核对基金前十大持仓与直接持股的重合度。若多只产品依赖同一行业，按底层公司合并后，集中度可能更高。实际跌幅可超过测试假设。",
   };
@@ -278,14 +312,16 @@ export function briefInsights(profile: Profile, edition: MorningEdition, items: 
   for (const row of held) {
     const rate = row.position.currency === "USD" ? fx?.rates[day] : 1;
     const price = row.quote.price;
-    if (rate && price && price > 0) {
+    if (row.item?.currency === row.position.currency && rate && price && price > 0) {
       exposures.push({ name: row.position.name, value: row.position.units * price * rate, amount: row.cny, start: row.quote.previousDate ?? null });
     } else unpriced++;
   }
+  const contributions = contributionCards(day, exposures, unpriced);
   return [
-    ...(exposures.length ? [concentration(profile, day, exposures, unpriced)] : []),
+    ...(exposures.length ? [concentration(profile, day, exposures, unpriced, contributions.length > 0)] : []),
     ...personalGold, ...personalFund,
     ...held.map(row => positionInsight(row, day, directory)),
+    ...contributions,
     gold, fund,
     ...(editions.length ? [fundDrawdown(edition, editions, fundHolding, profile.mode === "demo")] : []),
   ];

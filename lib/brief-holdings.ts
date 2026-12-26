@@ -29,7 +29,7 @@ function holdingImpact(profile: Profile, edition: MorningEdition, holding: (type
   const { id, name, field, unit, priceUnit } = holding;
   const movement = edition.movements.find(row => row.id === id && row.unit === priceUnit);
   const price = movement?.value, prior = movement?.previousValue, priorDay = movement?.previousDate;
-  const comparable = movement?.date === edition.reviewDate && isCalendarDay(edition.reviewDate)
+  const comparable = movement?.date === edition.reviewDate && !movement.comparisonNote && isCalendarDay(edition.reviewDate)
     && isCalendarDay(priorDay) && priorDay < edition.reviewDate
     && typeof price === "number" && Number.isFinite(price) && price > 0
     && typeof prior === "number" && Number.isFinite(prior) && prior > 0;

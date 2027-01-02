@@ -1,6 +1,33 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { goalFunding, goldSale, withdrawalPath, signalEvidence, safetyMargin } from "../lib/lesson-experiments.ts";
+import { goalFunding, goldSale, housingMix, rentalCashFlow, withdrawalPath, signalEvidence, safetyMargin } from "../lib/lesson-experiments.ts";
+
+test("rental cash outflow, debt reduction and price changes reconcile without counting principal twice", () => {
+  const sample = [3000000, 5000, 1, 7000, 24000, 36000, 0];
+  const flat = rentalCashFlow(...sample);
+  assert.deepEqual(flat, { collected: 55000, operating: 48000, afterDebt: -12000, marketChange: 0,
+    grossYield: 0.02, netYield: 0.016, equityChange: 12000 });
+  const down = rentalCashFlow(...sample.with(6, -1));
+  assert.equal(down.afterDebt, flat.afterDebt);
+  assert.equal(down.equityChange, -18000);
+  assert.equal(down.equityChange, down.afterDebt + sample[4] + down.marketChange);
+  assert.equal(rentalCashFlow(...sample.with(1, 4500)).afterDebt, -17500);
+  assert.equal(rentalCashFlow(...sample.with(2, 12)).operating, -7000);
+  for (const [index, value] of [[0, 0], [2, 13], [3, -5], [4, NaN], [5, Infinity], [6, -101]]) {
+    assert.equal(rentalCashFlow(...sample.with(index, value)), null);
+  }
+});
+
+test("a changing mix of neighbourhoods can reverse the sign of the observed price change", () => {
+  const example = housingMix(20, 50, -2, -2);
+  assert.deepEqual([example.before, example.current, example.fixed], [14000, 19600, 13720]);
+  assert.ok(Math.abs(example.observedRate - 0.40) < 1e-12 && Math.abs(example.fixedRate + 0.02) < 1e-12);
+  const same = housingMix(20, 20, -5, 4);
+  assert.equal(same.observedRate, same.fixedRate);
+  for (const bad of [[-1, 20, 0, 0], [10, 101, 0, 0], [10, 20, -100, 0], [10, 20, 0, NaN]]) {
+    assert.equal(housingMix(...bad), null);
+  }
+});
 
 test("gold sale applies the quoted bid and separately charged fixed fee once", () => {
   assert.deepEqual(goldSale(10, 702, 20, 7200), { net: 7000, pnl: -200, breakEven: 722 });

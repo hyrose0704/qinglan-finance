@@ -54,6 +54,7 @@ Page({
     if (!app.privacy && !account.busy && account.phase !== "starting" && account.profile.positions?.length) {
       return app.market.refreshPrices(force);
     }
+    return app.market.refreshChina(force);
   },
   refreshData(force) {
     return Promise.all([getApp().market.refresh(force), this.refreshPositions(force)]);

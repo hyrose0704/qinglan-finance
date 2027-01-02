@@ -29,6 +29,7 @@ function AnalysisCard({ card, news, reading, expanded, evidence }: {
   evidence?: ReturnType<typeof securityInsights>;
 }) {
   const lesson = byId.get(card.lessonId);
+  const practice = card.practiceLessonId && byId.get(card.practiceLessonId);
   const event = evidence?.evidence[0];
   const sources = new Map([...card.sources, ...(news?.sources || [])].map(source => [source.url, source.title]));
   return <details className="analysis-card" open={expanded}>
@@ -47,6 +48,7 @@ function AnalysisCard({ card, news, reading, expanded, evidence }: {
       <p>{lesson.sections[0].text}</p>
       <p><b>自己核对</b>　{lesson.task}</p>
       <a href={"#learn/" + lesson.id}>打开课程与练习 →</a>
+      {practice && <p><a href={"#learn/" + practice.id}>接着试算 · {practice.title} →</a></p>}
     </details>}
     {reading && <aside className="analysis-background">
       <b>相关研究背景</b>

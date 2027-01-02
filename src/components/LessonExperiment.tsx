@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { returnContributions } from "@/lib/portfolio";
-import { goalFunding, goldSale, safetyMargin, signalEvidence, withdrawalPath } from "@/lib/lesson-experiments";
+import { goalFunding, goldSale, housingMix, rentalCashFlow, safetyMargin, signalEvidence, withdrawalPath } from "@/lib/lesson-experiments";
 import { DrawdownExercise } from "./DrawdownExercise";
 import "../lesson-experiment.css";
 
@@ -16,6 +16,45 @@ type Experiment = {
 };
 
 const experiments = new Map<string, Experiment>([
+  ["housing-yield", {
+    title: "租金、欠款和房价，各自改变了什么？",
+    fields: [["期初房价 / 元", 3000000], ["每月租金 / 元", 5000], ["全年空置 / 月", 1], ["年经营开支 / 元", 7000],
+      ["全年归还本金 / 元", 24000], ["全年支付利息 / 元", 36000], ["全年房价涨跌 / %", 0]],
+    hint: "房价须大于零，空置期 0 到 12 个月，跌幅最多 100%。本息取自还款表，假定按时收租，不计大修、所得税和交易费用。",
+    compare: ([price, rent, vacant, expenses, principal, interest, change]) => {
+      const r = rentalCashFlow(price, rent, vacant, expenses, principal, interest, change);
+      if (!r) return null;
+      return {
+        panels: [
+          { title: "房子本身的净租金收益率", main: pct(r.netYield),
+            rows: [["满租毛收益率", pct(r.grossYield)], ["全年实收租金", yuan(r.collected)], ["净经营收入", yuan(r.operating)]] },
+          { title: "全年还贷后现金流", main: yuan(r.afterDebt),
+            rows: [["贷款余额减少", yuan(principal)], ["房屋市值变化", yuan(r.marketChange)], ["家庭净资产变化", yuan(r.equityChange)]] },
+        ],
+        takeaway: (r.afterDebt < 0 ? "全年需要另补 " + yuan(-r.afterDebt) : "全年还贷后剩余 " + yuan(r.afterDebt))
+          + "。把还掉的本金和房屋市值变化加回现金流，净资产变化为 " + yuan(r.equityChange) + "。试着只改房价涨跌，看看现金流是否变化。",
+      };
+    },
+  }],
+  ["housing-price-index", {
+    title: "如果这月高价小区卖得更多，均价会怎样？",
+    fields: [["上月甲成交面积占比 / %", 20], ["本月甲成交面积占比 / %", 50], ["甲单价涨跌 / %", -2], ["乙单价涨跌 / %", -2]],
+    hint: "上月甲、乙每平方米分别为 30,000 元、10,000 元。占比填 0 到 100，剩余归乙，单价须大于零。假设两小区内部房源品质不变。",
+    compare: ([before, now, a, b]) => {
+      const r = housingMix(before, now, a, b);
+      if (!r) return null;
+      return {
+        panels: [
+          { title: "按本月成交占比计算的涨跌", main: pct(r.observedRate),
+            rows: [["上月每平方米", yuan(r.before)], ["本月每平方米", yuan(r.current)]] },
+          { title: "固定上月占比后的涨跌", main: pct(r.fixedRate),
+            rows: [["甲的固定占比", pct(before / 100)], ["本月每平方米", yuan(r.fixed)]] },
+        ],
+        takeaway: "两种涨幅相差 " + format(Math.abs(r.observedRate - r.fixedRate) * 100)
+          + " 个百分点。把两个月的成交占比调成一样，看看差距是否消失。这个简化计算只演示成交结构的影响。",
+      };
+    },
+  }],
   ["return-contribution", {
     title: "两笔持仓一涨一跌，哪一笔影响更大？",
     fields: [["股票期初市值 / 元", 8000], ["股票涨跌 / %", 2], ["基金期初市值 / 元", 2000], ["基金涨跌 / %", -5]],

@@ -208,6 +208,31 @@ test("native brief and editor format matched gold, pending NAV, privacy and expl
   assert.equal(createProfileDraft(zero).fundUnits, "0");
 });
 
+test("WeChat can compare the property ETF in privacy mode without fetching a portfolio catalogue", async () => {
+  const { createMarketStore } = include("utils/market-store.js");
+  const { editionView } = include("utils/view.js");
+  const { EMPTY_PROFILE } = include("utils/shared.js");
+  const archive = sampleArchive();
+  const issue = archive.editions[0];
+  const checkedAt = "2026-11-20T01:30:00.000Z";
+  const series = ["sh512200", "sh000300"].map((symbol, index) => ({
+    symbol, collectedAt: checkedAt, closes: { "2026-11-18": 100, "2026-11-19": index ? 102 : 99 },
+  }));
+  const requests = [];
+  const market = createMarketStore({ marketBase: "https://example.com/", brief: archive }, async url => {
+    requests.push(url);
+    return { checkedAt, series };
+  }, () => null, () => {});
+  await Promise.all([market.refreshChina(), market.refreshChina()]);
+  assert.equal(requests.length, 1);
+  assert.match(requests[0], /\/china-radar\.json\?/);
+  const result = editionView(issue, { ...EMPTY_PROFILE, positions: [{ symbol: "sh512200", units: 1234 }] }, true, market.snapshot());
+  assert.ok(result.insights.every(row => !row.private));
+  const card = result.insights.find(row => row.lessonId === "housing-price-index");
+  assert.match(card.observation, /−1.00%.*\+2.00%.*−3.00 个百分点/);
+  assert.ok(card.lessonTitle && card.practiceTitle && card.practiceLessonId === "housing-yield");
+});
+
 test("WeChat uses dated public quotes locally, respects the reading cutoff and hides private analysis", async () => {
   const { createMarketStore } = include("utils/market-store.js");
   const { editionView } = include("utils/view.js");

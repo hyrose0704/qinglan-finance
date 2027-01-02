@@ -1,5 +1,30 @@
 const nonnegative = (...xs: number[]) => xs.every(x => Number.isFinite(x) && x >= 0);
 
+export function rentalCashFlow(price: number, rent: number, vacant: number, expenses: number,
+  principal: number, interest: number, priceChangePct: number) {
+  if (!price || !nonnegative(price, rent, vacant, expenses, principal, interest) || vacant > 12
+    || !Number.isFinite(priceChangePct) || priceChangePct < -100) return null;
+  const collected = rent * (12 - vacant);
+  const operating = collected - expenses;
+  const afterDebt = operating - principal - interest;
+  const marketChange = price * (priceChangePct / 100);
+  const result = { collected, operating, afterDebt, marketChange, grossYield: rent * 12 / price,
+    netYield: operating / price, equityChange: operating - interest + marketChange };
+  return Object.values(result).every(Number.isFinite) ? result : null;
+}
+
+// Two neighbourhoods with fixed starting prices. This illustrates the mix effect only.
+export function housingMix(oldPct: number, newPct: number, changeA: number, changeB: number) {
+  if (![oldPct, newPct].every(x => Number.isFinite(x) && x >= 0 && x <= 100)
+    || ![changeA, changeB].every(x => Number.isFinite(x) && x > -100)) return null;
+  const average = (pct: number, a: number, b: number) => (pct * a + (100 - pct) * b) / 100;
+  const before = average(oldPct, 30000, 10000);
+  const a = 30000 * (1 + changeA / 100), b = 10000 * (1 + changeB / 100);
+  const current = average(newPct, a, b), fixed = average(oldPct, a, b);
+  if (![current, fixed].every(Number.isFinite)) return null;
+  return { before, current, fixed, observedRate: current / before - 1, fixedRate: fixed / before - 1 };
+}
+
 export function goldSale(grams: number, bidPerGram: number, extraFee: number, totalCost: number) {
   if (!nonnegative(grams, bidPerGram, extraFee, totalCost) || grams === 0 || bidPerGram === 0) return null;
   const net = grams * bidPerGram - extraFee;

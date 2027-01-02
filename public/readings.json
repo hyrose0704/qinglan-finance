@@ -1,7 +1,34 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-25T23:23:44.636Z",
+  "checkedAt": "2027-01-02T01:58:41.633Z",
   "items": [
+    {
+      "source": "国家统计局",
+      "title": "国家统计局服务业调查中心首席统计师霍丽慧解读2026年12月中国采购经理指数",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202612/t20261231_1966219.html",
+      "publishedAt": "2026-12-31T15:59:59.999Z",
+      "firstSeenAt": "2027-01-01T01:51:10.681Z",
+      "lessonId": "cycle-normalization",
+      "guide": "核对数据是单月还是累计。把订单、产量和利润放在同一周期，再用持仓公司的行业与收入结构检查全国趋势能否解释它的盈利。"
+    },
+    {
+      "source": "欧洲央行",
+      "title": "Ample reserves for whom? The role of foreign banks in U.S. Monetary policy implementation",
+      "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp3323~8759502048.en.pdf",
+      "publishedAt": "2026-12-30T10:00:00.000Z",
+      "firstSeenAt": "2026-12-30T23:55:59.649Z",
+      "lessonId": "policy-surprise",
+      "guide": "记下决策前市场预期、实际政策和后续指引，按公布时间对齐短端利率与持仓行情。若价格提前变动，检查预期是否早已调整。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局工业司首席统计师于卫宁解读2026年1—11月份工业企业利润数据",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202612/t20261227_1966159.html",
+      "publishedAt": "2026-12-27T15:59:59.999Z",
+      "firstSeenAt": "2026-12-28T01:22:25.435Z",
+      "lessonId": "cycle-normalization",
+      "guide": "核对数据是单月还是累计。把订单、产量和利润放在同一周期，再用持仓公司的行业与收入结构检查全国趋势能否解释它的盈利。"
+    },
     {
       "source": "欧洲央行",
       "title": "An updated macroprudential policy strategy for the banking sector",
@@ -64,6 +91,15 @@
       "firstSeenAt": "2026-12-15T19:59:44.477Z",
       "lessonId": "revenue-drivers",
       "guide": "先定位受影响的行业和地区，再拆销量、售价与汇率。用公司分部收入估计敞口，下一次财报核对订单和收入兑现情况。"
+    },
+    {
+      "source": "国家统计局",
+      "title": "国家统计局城市司高级统计师杨彩芳解读2026年11月份商品住宅销售价格变动情况统计数据",
+      "url": "https://www.stats.gov.cn/sj/sjjd/202612/t20261215_1966078.html",
+      "publishedAt": "2026-12-15T15:59:59.999Z",
+      "firstSeenAt": "2027-01-02T01:58:41.632Z",
+      "lessonId": "housing-price-index",
+      "guide": "先核对统计月份、城市范围和新房或二手房口径。将同比和环比分开读，再查成交面积与房源结构。地产股的单日涨跌不能直接换算成住宅价格变化。"
     },
     {
       "source": "国际清算银行",
@@ -754,27 +790,27 @@
     {
       "source": "中国人民银行",
       "status": "ok",
-      "lastSuccessAt": "2026-12-25T23:23:44.636Z"
+      "lastSuccessAt": "2027-01-02T01:58:41.633Z"
     },
     {
       "source": "国家统计局",
       "status": "ok",
-      "lastSuccessAt": "2026-12-25T23:23:44.636Z"
+      "lastSuccessAt": "2027-01-02T01:58:41.633Z"
     },
     {
       "source": "国际清算银行",
       "status": "ok",
-      "lastSuccessAt": "2026-12-25T23:23:44.636Z"
+      "lastSuccessAt": "2027-01-02T01:58:41.633Z"
     },
     {
       "source": "美联储研究札记",
       "status": "ok",
-      "lastSuccessAt": "2026-12-25T23:23:44.636Z"
+      "lastSuccessAt": "2027-01-02T01:58:41.633Z"
     },
     {
       "source": "欧洲央行",
       "status": "ok",
-      "lastSuccessAt": "2026-12-25T23:23:44.636Z"
+      "lastSuccessAt": "2027-01-02T01:58:41.633Z"
     }
   ]
 }

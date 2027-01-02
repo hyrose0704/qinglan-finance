@@ -67,6 +67,7 @@
         <text class="detail">{{item.watch}}</text>
       </view>
       <button wx:if="{{item.lessonTitle}}" class="link" data-id="{{item.lessonId}}" bindtap="openLesson">{{item.lessonTitle}} ›</button>
+      <button wx:if="{{item.practiceTitle}}" class="link" data-id="{{item.practiceLessonId}}" bindtap="openLesson">接着试算 · {{item.practiceTitle}} ›</button>
       <block wx:if="{{item.reading}}">
         <text class="small block">相关研究 · {{item.reading.source}} · {{item.reading.stamp}}</text>
         <button class="source" data-url="{{item.reading.url}}" bindtap="copySource">{{item.reading.title}} ↗</button>

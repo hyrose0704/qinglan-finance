@@ -143,6 +143,34 @@ test("contribution requires a common start date and comparable data, even when t
   }
 });
 
+test("the property ETF compares aligned closes only and never exposes the household's amounts", () => {
+  const sector = { symbol: "sh512200", currency: "CNY", name: "房地产", kind: "etf", url: "https://gu.qq.com/sh512200",
+    closes: { [prior]: 1, [day]: 1.02, "2026-12-08": 2 }, previousDates: { [day]: prior } };
+  const index = { ...sector, symbol: "sh000300", kind: "index", name: "沪深300", url: "https://gu.qq.com/sh000300",
+    closes: { [prior]: 4000, [day]: 3980, "2026-12-03": 3800 } };
+  const stock = { ...sector, symbol: "sh600048", kind: "stock", name: "虚构的房企持仓", peer: sector.symbol,
+    closes: { [prior]: 10, [day]: 10.3 } };
+  const items = new Map([sector, index, stock].map(item => [item.symbol, item]));
+  const held = { ...EMPTY_PROFILE, positions: [{ ...stock, units: 100 }] };
+  const visible = briefInsights(held, edition, items, items, null);
+  const view = () => briefInsights(EMPTY_PROFILE, edition, empty, items, null).find(c => c.lessonId === "housing-price-index");
+  const card = view();
+  assert.deepEqual(publicCards(visible), briefInsights(EMPTY_PROFILE, edition, empty, items, null));
+  assert.match(card.observation, /2026-12-04 至 2026-12-07.*\+2.00%.*−0.50%.*\+2.50 个百分点/);
+  assert.equal(card.practiceLessonId, "housing-yield");
+  assert.ok(card.sources.some(link => link.url === index.url));
+  const personal = visible.find(c => c.symbol === stock.symbol);
+  assert.match(personal.reason, /房地产 ETF（512200）.*\+20.00 元.*\+10.00 元/);
+  assert.match(personal.observation, /\+30.00 元/);
+  assert.doesNotMatch(JSON.stringify(card), /虚构的房企持仓|30.00 元/);
+  items.set(index.symbol, { ...index, previousDates: { [day]: "2026-12-03" } });
+  assert.match(view().observation, /暂不计算差距/);
+  assert.doesNotMatch(view().observation, /百分点/);
+  items.set(sector.symbol, { ...sector, closes: { [prior]: 1, "2026-12-08": 2 } });
+  assert.match(view().observation, /缺少房地产 ETF/);
+  assert.doesNotMatch(view().observation, /%/);
+});
+
 test("custom stocks use a dated A-share comparison and show a reversal after USD conversion", () => {
   const stock = { symbol: "sh600000", name: "甲", kind: "stock", currency: "CNY", units: 10 };
   const usd = { symbol: "XYZ", name: "乙", kind: "stock", currency: "USD", units: 10 };

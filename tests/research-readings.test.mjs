@@ -32,6 +32,15 @@ test("official publication search checks the source, topic, time zone and calend
   assert.equal(parseReadings(ecb, pdf, now)[0].url, "https://www.ecb.europa.eu/pub/pdf/test.pdf");
 });
 
+test("the NBS residential price title reaches housing lessons without backdating the discovery", () => {
+  const row = title => '<a href="./202612/t20261207_1966000.html" title="' + title + '">解读</a><span>2026-12-07</span>';
+  const items = parseReadings(stats, row("解读11月份商品住宅销售价格变动情况统计数据"), now);
+  assert.equal(items[0].lessonId, "housing-price-index");
+  assert.equal(readingsAt({ items }, "2026-12-08T09:00:00+08:00").length, 0);
+  assert.equal(readingsAt({ items }, "2026-12-09T09:00:00+08:00").length, 1);
+  assert.equal(parseReadings(stats, row("房地产开发投资数据解读"), now)[0].lessonId, "revenue-drivers");
+});
+
 test("Chinese indexes use Beijing day end, resolve official paths and collapse duplicate mobile links", () => {
   const report = '<a href="/zhengcehuobisi/125207/125227/125957/2026/1/index.html" title="中国货币政策执行报告">报告</a>' +
     '<span class="hui12">2026-12-08</span>';

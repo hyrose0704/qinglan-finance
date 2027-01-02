@@ -22,7 +22,7 @@ function positionPrices(info, positions) {
   const items = new Map();
   const directory = trackedSecurities(info.china, info.us);
   const wanted = new Set(positions.map(position => position.symbol));
-  if (Array.isArray(info.catalog?.rows)) {
+  if (wanted.size && Array.isArray(info.catalog?.rows)) {
     const rows = info.catalog.rows.filter(row => Array.isArray(row) && wanted.has(row[0]));
     for (const item of readCatalog({ checkedAt: info.catalog.checkedAt, rows }, Date.now()) || []) {
       directory.set(item.symbol, withFallback(directory.get(item.symbol), item));
@@ -53,6 +53,8 @@ function createMarketStore(published, request, readSetting, writeSetting) {
   let lastRead = 0;
   let pricesPending = null;
   let pricesRead = 0;
+  let chinaPending = null;
+  let chinaRead = 0;
 
   function emit(patch) {
     state = { ...state, ...patch };
@@ -69,19 +71,33 @@ function createMarketStore(published, request, readSetting, writeSetting) {
     }
   }
 
+  // The public property comparison needs the China radar even without a watchlist.
+  async function refreshChina(force = false) {
+    if (chinaPending) return chinaPending;
+    if (!force && Date.now() - chinaRead < 300000) return state.china;
+    chinaPending = snapshotFile("china-radar", readChinaRadar).then(china => {
+      if (china) {
+        chinaRead = Date.now();
+        emit({ china: newerCheck(state.china, china) });
+      }
+      return china;
+    }).finally(() => { chinaPending = null; });
+    return chinaPending;
+  }
+
   async function refreshPrices(force = false) {
     if (pricesPending) return pricesPending;
-    if (!force && Date.now() - pricesRead < 1800000) return;
+    if (!force && Date.now() - pricesRead < 1800000) return refreshChina();
     emit({ pricesLoading: true });
     pricesPending = Promise.all([
-      snapshotFile("china-radar", readChinaRadar),
+      refreshChina(force),
       snapshotFile("radar", readRadar),
       snapshotFile("catalog", (value, now) =>
         Array.isArray(value?.rows) && value.rows.length && Date.parse(value.checkedAt) <= now + 60000 ? value : null),
     ]).then(([china, us, catalog]) => {
       pricesRead = Date.now();
       emit({
-        china: newerCheck(state.china, china), us: newerCheck(state.us, us),
+        us: newerCheck(state.us, us),
         catalog: newerCheck(state.catalog, catalog), pricesLoading: false,
         pricesWarning: china && us && catalog ? "" : "部分自选行情暂未更新，按可核对的交易日计算。",
       });
@@ -119,7 +135,7 @@ function createMarketStore(published, request, readSetting, writeSetting) {
   }
 
   return {
-    refresh, refreshPrices, snapshot: () => state,
+    refresh, refreshChina, refreshPrices, snapshot: () => state,
     subscribe(listener) {
       listeners.add(listener);
       listener(state);

@@ -8,6 +8,7 @@ const hour = 3_600_000;
 
 // These are questions prompted by the title. Only the linked author can supply the findings.
 const topics = [
+  [/商品住宅销售价格|住宅销售价格指数|房价指数|\b(?:house|housing) price(?:s| index)?\b/i, "housing-price-index", "先核对统计月份、城市范围和新房或二手房口径。将同比和环比分开读，再查成交面积与房源结构。地产股的单日涨跌不能直接换算成住宅价格变化。"],
   [/\bgold\b|黄金/i, "gold-premium", "核对研究讨论的是储备数量、估值还是实际买卖。看国内金价时，用同一时刻的美元金价、汇率和境内溢价逐项复算。"],
   [/货币政策执行报告/, "macro-transmission", "对照上季报告，标出政策利率、贷款加权利率和信贷需求的变化。结合持仓公司的融资期限，判断利息成本何时可能变化。"],
   [/采购经理|工业生产|工业企业利润|国民经济运行|国内生产总值|\bgdp\b/i, "cycle-normalization", "核对数据是单月还是累计。把订单、产量和利润放在同一周期，再用持仓公司的行业与收入结构检查全国趋势能否解释它的盈利。"],

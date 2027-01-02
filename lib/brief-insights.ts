@@ -16,6 +16,7 @@ export interface Insight {
   reason: string;
   watch: string;
   lessonId: string;
+  practiceLessonId?: string;
   private: boolean;
   sources: Source[];
 }
@@ -126,6 +127,33 @@ function fundInsights(edition: MorningEdition, fx: FxHistory | null, holding: Ho
   }];
 }
 
+const propertyETF = "sh512200";
+
+function housingMarket(day: string, directory: Map<string, Security>): Insight[] {
+  const fund = directory.get(propertyETF), index = directory.get("sh000300");
+  if (!fund || fund.kind !== "etf" || fund.currency !== "CNY" || !isCalendarDay(day)) return [];
+  const quote = reviewSecurity(fund, day, 0, null);
+  const sources = [
+    { title: "房地产 ETF 行情", url: fund.sources?.[day]?.url || fund.url },
+    { title: "上交所 · 基金资料", url: "https://www.sse.com.cn/assortment/fund/list/etfinfo/basic/index.shtml?FUNDID=512200" },
+  ];
+  let observation = `${day} 缺少房地产 ETF（512200）当日或前一交易日收盘数据，暂不比较。休市日不沿用前次涨跌。`;
+  if (isCalendarDay(quote.previousDate) && quote.change !== null) {
+    observation = `${quote.previousDate} 至 ${day}，房地产 ETF（512200）场内价格${signedChange(quote.change)}。`;
+    const ref = index?.kind === "index" && index.currency === "CNY" ? reviewSecurity(index, day, 0, null) : null;
+    if (index && ref && ref.previousDate === quote.previousDate && ref.change !== null) {
+      observation += `同期沪深 300 ${signedChange(ref.change)}，两者涨跌幅相差 ${signed(quote.change - ref.change)} 个百分点（ETF 减指数）。`;
+      sources.push({ title: "沪深 300 行情", url: index.sources?.[day]?.url || index.url });
+    } else observation += "沪深 300 缺少同一起止日的价格，暂不计算差距。";
+  }
+  return [{
+    title: "地产股和住宅价格，分别看什么？", private: false, lessonId: "housing-price-index", practiceLessonId: "housing-yield",
+    observation, sources,
+    reason: "这只 ETF 持有上市公司股票。房企融资成本、销售回款预期和基金折溢价都会影响交易价格，不能用它推算自家住房的涨跌。",
+    watch: "行情按复盘日回看，可能包含 9 点后补录的收盘价。查房价时，分开看同城新房和二手房月度指数，再查同小区的签约租金与空置期。",
+  }];
+}
+
 // For stocks without a tracked industry peer, the CSI 300 is a broad-market comparison.
 function comparablePeer(row: PositionRow, day: string, directory: Map<string, Security>) {
   if (row.peer?.spread != null) return row.peer;
@@ -150,6 +178,9 @@ function positionInsight(row: PositionRow, day: string, directory: Map<string, S
       : "查合同基准、最新持仓与复权净值。若换用相同币种和分红口径后差距缩小，先修正比较方法。",
     sources: row.url ? [{ title: row.provider || position.name, url: row.url }] : [],
   };
+  if (position.symbol === propertyETF || row.item?.peer === propertyETF) {
+    card.watch += "房地产 ETF 反映一篮子股票的交易价格。核对房企项目所在城市的签约销售和回款，别把住宅均价涨幅直接套到持仓上。";
+  }
   if (!quote.previousDate || quote.change === null || quote.previous === null || quote.local === null) return card;
   card.observation = `${quote.previousDate} 至 ${day}，原币涨跌 ${signedChange(quote.change)}。按当前数量回看，` +
     (row.cny !== null ? `参考市值变动 ${signed(row.cny)} 元。` : `原币变动 ${signed(quote.local)} 美元，人民币金额待补。`);
@@ -168,9 +199,10 @@ function positionInsight(row: PositionRow, day: string, directory: Map<string, S
   if (peer?.change != null && peer.spread != null) {
     const matching = position.units * quote.previous * peer.change / 100;
     const unit = usd ? "美元" : "元";
-    if (peer.url) card.sources.push({ title: peer.name, url: peer.url });
+    const peerName = row.item?.peer === propertyETF && row.peer === peer ? "房地产 ETF（512200）" : peer.name;
+    if (peer.url) card.sources.push({ title: peerName, url: peer.url });
     if (!usd && stock) card.lessonId = "return-attribution";
-    reasons.push(`若同期跟随${peer.name}（${signedChange(peer.change)}），原币变动应为 ${signed(matching)} ${unit}。实际变动减去对照为 ${signed(quote.local - matching)} ${unit}，包含行业或持仓差异等因素。`);
+    reasons.push(`若同期跟随${peerName}（${signedChange(peer.change)}），原币变动应为 ${signed(matching)} ${unit}。实际变动减去对照为 ${signed(quote.local - matching)} ${unit}，包含行业或持仓差异等因素。`);
   }
   if (!reasons.length) {
     reasons.push(quote.week !== null ? `近 5 期累计 ${signedChange(quote.week)}。将当天表现和此前四期分开，检查单日波动是否改变短期方向。`
@@ -324,5 +356,6 @@ export function briefInsights(profile: Profile, edition: MorningEdition, items: 
     ...contributions,
     gold, fund,
     ...(editions.length ? [fundDrawdown(edition, editions, fundHolding, profile.mode === "demo")] : []),
+    ...housingMarket(day, directory),
   ];
 }

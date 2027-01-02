@@ -4,8 +4,8 @@ export const stages = [
   {
     id: "money", title: "算清自己能投多少钱",
     goal: "从收入、支出、负债和用钱日期出发，分清近期要用的钱与能承受波动的长期资金。",
-    practice: "写下未来三年的大额开支、最早用款日和应急金缺口。扣完预留后，还有多少钱能长期投入？最多能接受亏损多少元？",
-    ids: ["cash", "reserve", "goal-funding", "debt-prepay", "insurance-gap", "risk"],
+    practice: "写下未来三年的大额开支、最早用款日和应急金缺口。用出租房案例试算空置两个月要补多少现金。扣完预留后，还有多少钱能长期投入？最多能接受亏损多少元？",
+    ids: ["cash", "reserve", "goal-funding", "debt-prepay", "housing-yield", "insurance-gap", "risk"],
   },
   {
     id: "shares", title: "理解股票和交易",
@@ -46,8 +46,8 @@ export const stages = [
   {
     id: "economy", title: "把宏观政策连到债券、股票和黄金",
     goal: "沿着通胀、利率、融资成本与汇率，追踪一条消息影响现金流、折现率和人民币金价的条件。",
-    practice: "从晨报挑一条政策消息，写下公布前预期、实际变化和可能受影响的持仓。选两个可观察指标，说明什么结果会推翻你的解释。用同一天的境内金价与渠道回购价核算一笔假设持仓的到账金额。",
-    ids: ["real-return", "inflation-base", "bond-risk", "real-yields", "yield-curve", "credit-spreads", "repo-liquidity", "policy-surprise", "macro-transmission", "gold", "gold-premium", "gold-exit-price"],
+    practice: "从晨报挑一条政策消息，写下预期、实际变化和可能受影响的持仓。用两个指标检验自己的解释。选一座城市，分别核对新房和二手房的同比与环比。用同一天的境内金价与回购价试算到账金额。",
+    ids: ["real-return", "inflation-base", "bond-risk", "real-yields", "yield-curve", "credit-spreads", "repo-liquidity", "policy-surprise", "macro-transmission", "housing-price-index", "gold", "gold-premium", "gold-exit-price"],
   },
   {
     id: "allocation", title: "把单项投资放回整个组合",
